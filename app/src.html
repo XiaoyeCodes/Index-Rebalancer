@@ -553,7 +553,7 @@ const LAYERS = [
   { key: 'core', name: '核心层 · 宽基股票', ids: ['VOO', 'SPY', 'VTI', 'VXUS'], color: '#345DE3' },
   { key: 'sat', name: '卫星层 · 高波动增强', ids: ['QQQM', 'VGT', 'SOXX', 'VWO', 'VNQ', 'IBIT'], color: '#EB5934' },
   { key: 'cn', name: '中国层 · A股与港股', ids: ['A500', 'SSE', 'SOEDIV', 'BANK', 'CHINEXT', 'HSI', 'HSTECH', '600036', '600900', '600941', '601088'], color: '#A44E8B' },
-  { key: 'stocks', name: '个股层 · 海外公司', ids: ['NVDA', 'MSFT', 'TSLA', 'AAPL', 'AMZN', 'SPCX', 'AXP', 'BRK-B', 'GOOG'], color: '#466479' },
+  { key: 'stocks', name: '个股层 · 海外公司', ids: ['NVDA', 'MSFT', 'TSLA', 'AAPL', 'AMZN', 'ANT', 'SPCX', 'AXP', 'BRK-B', 'GOOG'], color: '#466479' },
 ];
 const ASSET_LOGOS = {
   ishares: { name: 'iShares · 基金发行商', src: 'assets/asset-logos/ishares.svg' },
@@ -604,6 +604,9 @@ const A = {
   AMZN: { kind: 'stock', logo: 'amazon', cn: '亚马逊', cls: '美股 · 电商与云服务', risk: 5, fee: null, color: '#AF7328',
     hold: '经营电子商务、云计算、广告及相关服务，云业务包括 Amazon Web Services。',
     role: '受消费需求、云计算竞争、投入及利润率变化影响。适合作为个股风险敞口，不能用基金的分散程度来理解。' },
+  ANT: { kind: 'stock', mark: 'ANT', cn: 'Anthropic', cls: '美股 · 人工智能', risk: 6, fee: null, color: '#995C42',
+    hold: 'Anthropic 开发 Claude 系列人工智能模型，向个人、企业和开发者提供产品与 API 服务。',
+    role: '收入和利润受模型竞争、算力成本与监管变化影响。行情从 2026 年 11 月 19 日上市首日开始。' },
   SPCX: { kind: 'stock', logo: 'spacex', cn: 'SpaceX', cls: '美股 · 航天与卫星通信', risk: 6, fee: null, color: '#314D71',
     hold: 'Space Exploration Technologies，经营航天发射、航天器和卫星通信等业务，上市交易代码为 SPCX。',
     role: '上市历史较短，存在项目执行、技术、监管与资本投入风险。仅使用自身上市后的数据，不与曾使用 SPCX 代码的其他证券拼接。' },

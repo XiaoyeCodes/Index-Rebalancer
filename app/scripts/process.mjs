@@ -4,7 +4,7 @@
 // Weekly USD/CNY and USD/HKD closes are stored alongside so the page can express everything in dollars.
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { CHAINS, FX, FX_PEG, HISTORY_START, fileFor, RAW_DIR, DATA_FILE } from './assets.mjs';
+import { CHAINS, FX, FX_PEG, HISTORY_START, STOCK_ISSUERS, fileFor, RAW_DIR, DATA_FILE } from './assets.mjs';
 
 const DAY = 86400000;
 const iso = value => new Date(value).toISOString().slice(0, 10);
@@ -66,8 +66,9 @@ function load(rawDir, ticker, {now = Date.now(), cutoff = '9999-12-31'} = {}) {
   const off = j.meta.gmtoffset || 0, zone = j.meta.exchangeTimezoneName || 'UTC';
   const dates = new Map(); let lastDate = null, lastClose = null;
   const since = HISTORY_START[ticker] ? Date.parse(HISTORY_START[ticker]) / 1000 : null;
-  if (ticker === 'SPCX' && (j.meta.instrumentType !== 'EQUITY' || !/space\s*(?:x|exploration)/i.test(j.meta.longName || j.meta.shortName || ''))) {
-    throw new Error('SPCX 行情不是 SpaceX 股票，停止处理以免混入同代码 ETF 数据');
+  const issuer = STOCK_ISSUERS[ticker];
+  if (issuer && (j.meta.symbol !== ticker || j.meta.instrumentType !== 'EQUITY' || !issuer.test(j.meta.longName || j.meta.shortName || ''))) {
+    throw new Error(`${ticker}: stock issuer or security type mismatch`);
   }
   const corrections = cleanDaily(j.timestamp, q, a, ticker, zone);
   const eligible = j.timestamp.map((ts,i)=>({ts,i,day:tradingDate(ts,zone)}))
@@ -116,6 +117,7 @@ export function buildWeekly(rawDir = RAW_DIR, {now = Date.now()} = {}) {
   };
   let end = Math.max(...spy.m.keys()); const series = {}, meta = {};
   for (const [id, ch] of Object.entries(CHAINS)) {
+    if (HISTORY_START[id] > asOf) continue;
     const L = ch.map(t => load(rawDir, t, options)); const A = L.at(-1);
     const expectedCurrency = /\.SS$|\.SZ$/.test(ch.at(-1)) ? 'CNY' : /\.HK$/.test(ch.at(-1)) ? 'HKD' : 'USD';
     if(A.currency !== expectedCurrency) throw new Error(`${id}: unexpected currency ${A.currency}, expected ${expectedCurrency}`);

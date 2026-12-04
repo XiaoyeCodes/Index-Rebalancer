@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {tradingDate} from './process.mjs';
+import {STOCK_ISSUERS} from './assets.mjs';
 import {nasdaqHistoryURL,requestJSON,requestQuoteResponse} from './quote-http.mjs';
 import Calendar from '../market-calendar.js';
 
@@ -43,7 +44,7 @@ function cnbcClosingBar(body,ticker,date,raw,now) {
   const exchanges={OQ:['NASDAQ'],N:['NYSE'],AM:['NYSE Arca','NYSE American','Cboe BZX']};
   if(!Array.isArray(quotes)||quotes.length!==1||quote?.code!==0||quote.symbol!==symbol||quote.currencyCode!=='USD'||
     quote.countryCode!=='US'||!exchanges[venues[raw.meta.exchangeName]]?.includes(quote.exchange)||
-    (ticker==='SPCX'&&!/space\s*(x|exploration)/i.test(quote.name||'')))throw Error(ticker+': CNBC security/currency mismatch');
+    (STOCK_ISSUERS[ticker]&&!STOCK_ISSUERS[ticker].test(quote.name||'')))throw Error(ticker+': CNBC security/currency mismatch');
   // last/open/high/low are regular-session values. ExtendedMktQuote has a
   // different timestamp and prices and must never be used to complete a bar.
   const stamp=String(quote.last_time||'');
@@ -78,7 +79,8 @@ export function sourceCodes(id,ticker,raw) {
     eastmoney:(ticker.endsWith('.HK')?'116':ticker.endsWith('.SZ')?'0':'1')+'.'+(ticker.endsWith('.HK')?ticker.split('.')[0].padStart(5,'0'):ticker.split('.')[0])};
   const venue=venues[raw.meta.exchangeName];
   if(!venue)throw Error(`${id}: unsupported US exchange ${raw.meta.exchangeName}`);
-  if(id==='SPCX'&&(raw.meta.instrumentType!=='EQUITY'||!/space\s*(x|exploration)/i.test(raw.meta.longName||raw.meta.shortName||'')))throw Error('SPCX is not the verified SpaceX security');
+  const issuer=STOCK_ISSUERS[id];
+  if(issuer&&(raw.meta.instrumentType!=='EQUITY'||!issuer.test(raw.meta.longName||raw.meta.shortName||'')))throw Error(id+': primary stock issuer or security type mismatch');
   return {tencent:'us'+(ticker==='BRK-B'?'BRK.B':ticker)+'.'+venue};
 }
 
@@ -105,7 +107,7 @@ export async function fetchBars({id,ticker,raw,source,from,to,through,request=re
     const detail=body.data?.[codes.tencent],quote=detail?.qt?.[codes.tencent];
     if(!Array.isArray(quote)||quote[2]!==codes.tencent.replace(/^(us|sh|sz|hk)/,'')||(!Array.isArray(detail.day)&&currency!=='USD'))throw Error(`${id}: Tencent security mismatch`);
     if(currency==='USD'&&!quote.includes('USD'))throw Error(`${id}: Tencent currency mismatch`);
-    if(id==='SPCX'&&!quote.some(value=>typeof value==='string'&&/space\s*(x|exploration)/i.test(value)))throw Error('Tencent SPCX issuer mismatch');
+    if(STOCK_ISSUERS[id]&&!quote.some(value=>typeof value==='string'&&STOCK_ISSUERS[id].test(value)))throw Error('Tencent '+id+' issuer mismatch');
     rows=(detail.day||[]).map(row=>({date:row[0],open:+row[1],close:+row[2],high:+row[3],low:+row[4]}));
     if(currency==='USD'&&!rows.some(row=>row.date===to)){
       const regular=tencentClosingBar(quote,to,raw,now);

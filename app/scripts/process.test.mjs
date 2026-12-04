@@ -7,10 +7,10 @@ import { pathToFileURL } from 'node:url';
 import { buildWeekly, isClosed, tradingDate } from './process.mjs';
 import { TICKERS, fileFor } from './assets.mjs';
 
-function fixture(t, spaceXType = 'EQUITY') {
+function fixture(t, spaceXType = 'EQUITY', dates = ['2026-06-05', '2026-06-12', '2026-06-19']) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'rebalance-prices-'));
   t.after(() => {assert.equal(path.dirname(directory),fs.realpathSync(os.tmpdir()));assert.ok(path.basename(directory).startsWith('rebalance-prices-'));fs.rmSync(directory, { recursive: true, force: true });});
-  const timestamp = ['2026-06-05', '2026-06-12', '2026-06-19'].map(day => Date.parse(day + 'T14:30:00Z') / 1000);
+  const timestamp = dates.map(day => Date.parse(day + 'T14:30:00Z') / 1000);
   for (const symbol of TICKERS) {
     const result = {
       meta: { symbol, longName: symbol === 'SPCX' ? 'Space Exploration Technologies Corp.' : symbol,
@@ -19,6 +19,7 @@ function fixture(t, spaceXType = 'EQUITY') {
       indicators: { quote: [{ open: [100, 110, 120], high: [101, 111, 121], low: [99, 109, 119], close: [100, 110, 120] }],
         adjclose: [{ adjclose: [100, 110, 120] }] },
     };
+    if (symbol === 'ANT') Object.assign(result.meta, {longName:'Anthropic, PBC', instrumentType:'EQUITY'});
     fs.writeFileSync(path.join(directory, fileFor(symbol)), JSON.stringify({ chart: { result: [result] } }));
   }
   return pathToFileURL(directory + path.sep);
@@ -88,7 +89,19 @@ test('the documented bank-ETF split uses an exact factor and preserves genuine r
 });
 
 test('an ETF response under the SPCX ticker cannot be accepted as SpaceX stock', t => {
-  assert.throws(() => buildWeekly(fixture(t, 'ETF')), /SPCX 行情不是 SpaceX 股票/);
+  assert.throws(() => buildWeekly(fixture(t, 'ETF')), /SPCX: stock issuer or security type mismatch/);
+});
+
+test('Anthropic only uses its own bars starting at the IPO', t => {
+  const raw=fixture(t,'EQUITY',['2026-11-13','2026-11-19','2026-11-27']);
+  const stock=buildWeekly(raw,{now:Date.parse('2026-12-01')}).assets.ANT;
+  assert.equal(stock.actualFirst,'2026-11-19');
+  assert.deepEqual(stock.c,[110,120]);
+  assert.equal(stock.proxy,null);
+  const file=new URL(fileFor('ANT'),raw),response=JSON.parse(fs.readFileSync(file));
+  response.chart.result[0].meta.longName='Unrelated company';
+  fs.writeFileSync(file,JSON.stringify(response));
+  assert.throws(()=>buildWeekly(raw,{now:Date.parse('2026-12-01')}),/ANT: stock issuer or security type mismatch/);
 });
 
 test('inconsistent vendor high/low prices include the opening price without changing closes', t => {

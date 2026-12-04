@@ -3,7 +3,7 @@ import {execFile} from 'node:child_process';
 
 const runCurl=promisify(execFile),pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export const eastmoneyHistoryMirror='33.push2his.eastmoney.com';
-const nasdaqStocks=new Set(['NVDA','MSFT','TSLA','AAPL','AMZN','SPCX','AXP','BRK-B','GOOG']);
+const nasdaqStocks=new Set(['NVDA','MSFT','TSLA','AAPL','AMZN','ANT','SPCX','AXP','BRK-B','GOOG']);
 export function nasdaqHistoryURL(ticker,from,to,limit=10000) {
   const symbol=ticker==='BRK-B'?'BRK.B':ticker;
   return `https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol)}/historical?assetclass=${nasdaqStocks.has(ticker)?'stocks':'etf'}&limit=${limit}&fromdate=${from}&todate=${to}`;

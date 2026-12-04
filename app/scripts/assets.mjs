@@ -24,6 +24,7 @@ export const CHAINS = {
   TSLA: ['TSLA'],
   AAPL: ['AAPL'],
   AMZN: ['AMZN'],
+  ANT: ['ANT'],
   SPCX: ['SPCX'],
   AXP: ['AXP'],
   'BRK-B': ['BRK-B'],
@@ -48,7 +49,8 @@ export const FX = { CNY: 'CNY=X', HKD: 'HKD=X' };
 export const FX_PEG = { CNY: 8.2770, HKD: 7.7990 };
 
 // SPCX was previously used by an unrelated ETF. SpaceX began trading on 2026-06-12.
-export const HISTORY_START = { SPCX: '2026-06-12' };
+export const HISTORY_START = { SPCX: '2026-06-12', ANT: '2026-11-19' };
+export const STOCK_ISSUERS = { SPCX: /space\s*(?:x|exploration)/i, ANT: /\banthropic\b/i };
 
 export const TICKERS = [...new Set([...Object.values(CHAINS).flat(), ...Object.values(FX)])];
 
