@@ -4179,7 +4179,6 @@ body:has(#assistant:not([hidden])) .data-status {display:none}
         <div id="readAIOut"></div>
         <div class="reads" id="readCards"></div>
       </div>
-      <p class="note">操作清单按本页内嵌的最新周线收盘价计算（每天自动更新，休市时保留最近交易日），实际下单以券商报价为准；券商不支持碎股时，可在「定投模型 → 定投与再平衡规则」中把「股数」切到「只买整数股 / 整手」，余下的钱留到下个月。按清单更新持仓且包含卖出时，会记下当天为上次再平衡日期。点击「定投」输入本次金额，点击「再平衡」核对需要买卖的标的，确认已在券商执行后才更新持仓；上次再平衡日期可以在上述设置中修改。公网网页版可在「设置 → 共享账本」查看同步状态及备份。本工具用于学习定投与再平衡方法，不构成投资建议。</p>
     </div>
   </section>
 
@@ -4262,7 +4261,6 @@ body:has(#assistant:not([hidden])) .data-status {display:none}
         <summary>「我的初始想法」组合分析</summary>
         <div class="prose" id="verdictText"></div>
       </details>
-      <p class="note">统计统一取最近约 20 年（<span id="from20"></span> 起），不足 20 年按可得历史计算。年化、波动与回撤按标的本币复权周收盘价；相关性统一换算美元后与 SPY 比较。周收盘回撤不含周内跌幅。带「含接续」的历史包含其他基金或指数，详见标的数据说明。风险分层由本工具人工设定，并非发行方评级。费率为人工核对的基金年费率，不随行情每日更新。</p>
     </div>
   </section>
 
@@ -4402,7 +4400,7 @@ body:has(#assistant:not([hidden])) .data-status {display:none}
     </div>
   </section>
 
-  <footer class="foot"><span>数据：Yahoo Finance 复权日线及交叉核验的备用行情（价格指数除外）；以美股已收盘交易日为基准，截至 <span id="asOf2"></span>。<span id="dataCheckedAt"></span>本工具用于学习定投与再平衡方法，不构成投资建议。</span><span class="sig">Dynamic Rebalancing</span></footer>
+  <footer class="foot"><span class="sig">Dynamic Rebalancing</span></footer>
 </main>
 
 <nav class="mobile-nav" aria-label="手机主导航">
@@ -7431,7 +7429,6 @@ function renderDataStatus() {
   box.classList.toggle('stale',warning);
   box.title=[health?.checkedAt?`最近校验：${new Date(health.checkedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})}（北京时间）`:'',health?.crosscheck?`已与第二行情源核对 ${health.crosscheck.assets} 个标的、${health.crosscheck.observations} 条收盘价`:'',...Object.entries(D.assets).map(([id,a])=>`${id}: ${a.asOf||D.asOf}`)].filter(Boolean).join('\n');
   $('#refreshData').hidden=!newerSnapshot;
-  $('#dataCheckedAt').textContent=health?.checkedAt?`最近校验：${new Date(health.checkedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}（北京时间）。`:'';
 }
 async function checkPublishedData() {
   if(!window.privateAccount?.pages || document.hidden) return;
@@ -7447,7 +7444,7 @@ async function checkPublishedData() {
 /* ---------------- boot ---------------- */
 function boot() {
   const last = D.asOf || ymd(wDate(N - 1));
-  $('#dataAsOf').textContent = `数据截至 ${last}`; $('#from20').textContent = ym(Math.max(0, N - 1 - W20)); $('#asOf2').textContent = last; $('#dataSpan').textContent = `${ymd(wDate(D.assets.SPY.first)).slice(0, 4)}–${last.slice(0, 4)}`;
+  $('#dataSpan').textContent = `${ymd(wDate(D.assets.SPY.first)).slice(0, 4)}–${last.slice(0, 4)}`;
   renderDataStatus();
   $('#refreshData').addEventListener('click',()=>location.reload());
   setInterval(renderDataStatus,60000);
