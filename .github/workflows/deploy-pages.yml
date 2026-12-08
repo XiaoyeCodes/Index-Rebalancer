@@ -52,8 +52,8 @@ jobs:
         run: |
           node app/scripts/build.mjs
           PUBLISHED_SOURCE_COMMIT="$(git rev-parse HEAD)" node app/scripts/publish.mjs
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         id: upload
         with:
           path: dist

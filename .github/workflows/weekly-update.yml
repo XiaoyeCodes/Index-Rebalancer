@@ -53,7 +53,7 @@ jobs:
       - name: Restore validated predecessor histories
         if: steps.check.outputs.plan == 'update'
         continue-on-error: true
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: .private/market-proxies
           key: market-proxies-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -70,7 +70,7 @@ jobs:
       - name: Cache validated predecessor histories
         if: steps.prices.outcome == 'success'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: .private/market-proxies
           key: market-proxies-v1-${{ github.run_id }}-${{ github.run_attempt }}
