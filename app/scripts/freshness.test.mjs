@@ -20,10 +20,11 @@ test('NYSE schedule distinguishes Veterans Day, exchange holidays, weekends and 
 });
 test('a fresh headline cannot conceal a stale individual US asset or a malformed FX history',()=>{
   const d=JSON.parse(fs.readFileSync(new URL('../data/prices-weekly.json',import.meta.url)));
+  const verification=JSON.parse(fs.readFileSync(new URL('../data/crosscheck.json',import.meta.url)));
   const now=Date.parse(d.asOf+'T23:59:00Z');
-  assert.equal(validateSnapshot(d,null,{now}).problems.length,0);
+  assert.equal(validateSnapshot(d,null,{now,verification}).problems.length,0);
   d.assets.VOO.asOf='2026-01-01';d.fx.CNY.pop();
-  const result=validateSnapshot(d,null,{now});
+  const result=validateSnapshot(d,null,{now,verification});
   assert.ok(result.problems.some(s=>s.includes('VOO')));
   assert.ok(result.problems.some(s=>s.includes('CNY')));
 });
@@ -64,4 +65,25 @@ test('early closes use the exchange holiday schedule in EST and EDT',()=>{
   assert.equal(Calendar.expectedUSDate(Date.parse('2028-07-03T18:30Z')),'2028-07-03');
   assert.equal(Calendar.closeHour('2026-12-24'),13);
   assert.equal(Calendar.closeHour('2026-07-02'),16);
+});
+
+test('a long local suspension preserves the true closing date and requires two independent replies for every missing weekday',()=>{
+  const data=JSON.parse(fs.readFileSync(new URL('../data/prices-weekly.json',import.meta.url)));
+  const now=Date.parse(data.asOf+'T23:59:00Z'),asset=data.assets.HSI;
+  const prior=new Date(Date.parse(data.asOf)-24*864e5);
+  asset.asOf=prior.toISOString().slice(0,10);
+  const noQuoteDates=[];
+  for(let day=prior.getTime()+864e5;day<=Date.parse(data.asOf);day+=864e5){
+    const date=new Date(day);
+    if(![0,6].includes(date.getUTCDay()))noQuoteDates.push({date:date.toISOString().slice(0,10),sources:['Tencent Finance','Eastmoney']});
+  }
+  const verification={results:[{id:'HSI',ticker:asset.ticker,noQuoteDates}]};
+  const check=()=>validateSnapshot(data,null,{now,verification});
+  assert.ok(check().warnings.some(w=>w.startsWith('HSI:')));
+  assert.ok(!check().problems.some(w=>w.startsWith('HSI:')));
+  noQuoteDates[1].sources=['Eastmoney','Eastmoney'];
+  assert.ok(check().problems.some(w=>w.includes(noQuoteDates[1].date)));
+  noQuoteDates.splice(1,1);
+  assert.ok(check().problems.some(w=>w.startsWith('HSI: missing independent checks')));
+  assert.equal(asset.asOf,prior.toISOString().slice(0,10));
 });

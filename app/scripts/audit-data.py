@@ -36,6 +36,8 @@ def price(symbol, i):
 
 
 def pearson(x, y):
+    if len(x) < 2 or min(x) == max(x) or min(y) == max(y):
+        return None
     mx, my = statistics.mean(x), statistics.mean(y)
     return sum((a-mx)*(b-my) for a,b in zip(x,y)) / math.sqrt(sum((v-mx)**2 for v in x)*sum((v-my)**2 for v in y))
 
@@ -87,7 +89,7 @@ for symbol, asset in data["assets"].items():
     years = (data["n"]-1-begin)/52.1775 if legacy else (dates[-1]-dates[begin]).days/365.25
     cagr = (asset["c"][-1]/asset["c"][begin-asset["first"]])**(1/years)-1 if years >= 1 else None
     compare(stat["cagr"], cagr, symbol+" CAGR", "asset")
-    compare(stat["vol"], statistics.pstdev(returns)*math.sqrt(52.1775), symbol+" volatility", "asset")
+    compare(stat["vol"], statistics.pstdev(returns)*math.sqrt(52.1775) if returns else None, symbol+" volatility", "asset")
     compare(stat["mdd"], drawdown(values), symbol+" drawdown", "asset")
     indices = range((asset["first"] if legacy else begin)+1,data["n"])
     ra = [math.log(asset["c"][i-asset["first"]]/asset["c"][i-asset["first"]-1]) if legacy else math.log(price(symbol,i)/price(symbol,i-1)) for i in indices]
@@ -169,7 +171,7 @@ for scenario in browser["scenarios"]:
                 monthly_weight_checks+=1
     flows.append((dates[-1],balances[-1]))
     years = (data["n"]-1-begin)/52.1775 if "statisticsVersion" not in data else (dates[-1]-dates[begin]).days/365.25
-    reference = {"final":balances[-1],"invested":invested,"mdd":drawdown(nav,1),"xirr":irr(flows),"twr":nav[-1]**(1/years)-1,"vol":statistics.pstdev([math.log(b/a) for a,b in zip(nav,nav[1:])])*math.sqrt(52.1775),"turnYear":turnover/years,"rebCount":reb_count}
+    reference = {"final":balances[-1],"invested":invested,"mdd":drawdown(nav,1),"xirr":irr(flows),"twr":nav[-1]**(1/years)-1 if years > 0 else None,"vol":statistics.pstdev([math.log(b/a) for a,b in zip(nav,nav[1:])])*math.sqrt(52.1775) if len(nav) > 1 else None,"turnYear":turnover/years if years > 0 else 0,"rebCount":reb_count}
     annual={}
     previous=None
     for day,value in zip(dates[begin:],nav):

@@ -178,6 +178,7 @@ test('a local Asian holiday without bars in either independent source is not fab
   const result=await run(f,network(f,{tencent:rows,eastmoney:rows}));
   assert.equal(result.automatic.records.length,0);assert.equal(result.verification.results[0].observations.at(-1).date,'2026-11-13');
   assert.equal(f.read().timestamp.length,2);
+  assert.deepEqual(result.verification.results[0].noQuoteDates,[{date:asOf,sources:['Tencent Finance','Eastmoney']}]);
 });
 
 test('persistent three-way conflict is retried with fresh queries and leaves prices unchanged',async t=>{

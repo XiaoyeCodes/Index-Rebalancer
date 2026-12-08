@@ -25,8 +25,8 @@ export async function withRollback(files,action) {
   catch(error) {for(const [file,bytes] of backups) {if(bytes===null) fs.rmSync(file,{force:true});else fs.writeFileSync(file,bytes);} throw error;}
 }
 
-export function validateUpdate(next, prev, {now = Date.now()} = {}) {
-  const health = validateSnapshot(next, prev, {now});
+export function validateUpdate(next, prev, options = {}) {
+  const health = validateSnapshot(next, prev, options);
   for (const id of Object.keys(CHAINS)) {
     if (!next.assets[id]) health.problems.push(`${id} 缺失`);
   }
@@ -64,7 +64,7 @@ async function main() {
   evidence=mergeQuoteEvidence(manual,automatic);
   reconciled=reconcileHistory({evidence});
   let next = buildWeekly(RAW_DIR,{now});
-  let health = validateUpdate(next,prev,{now});
+  let health = validateUpdate(next,prev,{now,verification:recovered.verification});
   let problems = health.problems;
   if (problems.length) throw new Error(`校验未通过，原有数据未改动：\n  ${problems.join('\n  ')}`);
   console.log('3/3 核对近期收盘价和补跑期间的交易日，并独立复算…');
@@ -82,7 +82,7 @@ async function main() {
     const checkedAgain=await recoverRecentQuotes({asOf:targetAsOf,previousAsOf:prev?.asOf,previousAssetDates,archive:automatic,manual,now});
     automatic=checkedAgain.automatic;external=checkedAgain.verification;newResolutions+=checkedAgain.newRecords.length;
     replayAutomaticArchive(automatic);evidence=mergeQuoteEvidence(manual,automatic);reconciled=reconcileHistory({evidence});
-    next=buildWeekly(RAW_DIR,{now});health=validateUpdate(next,prev,{now});
+    next=buildWeekly(RAW_DIR,{now});health=validateUpdate(next,prev,{now,verification:external});
     problems=health.problems;
     if(problems.length)throw Error('Post-recovery validation failed: '+problems.join('; '));
     history=await auditHistory(next,{evidence,recentVerification:external,previousAudit});

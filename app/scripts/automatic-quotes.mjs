@@ -277,7 +277,7 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
         for(let attempt=0;attempt<=retryDelays.length;attempt++){
           let first,third,firstError,thirdError,backupFeed;
           try{first=await fetchBars({id,ticker,raw,source:firstSource,from:dates[0],to:asOf,request,now,attempt});}catch(error){firstError=error;}
-          const observations=[],proposed=[];
+          const observations=[],proposed=[],noQuoteDates=[];
           try{
             for(const date of dates){
               const index=dateIndex(raw,date),primary=index<0?null:primaryObservation({ticker,raw,date,index,now});
@@ -292,7 +292,10 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
                 catch(error){thirdError=error;}
               }
               let last=third?sourceObservation(third,date):null;
-              if(isAsian(ticker)&&!primary?.value&&first&&third&&!secondary&&!last&&!pendingDate)continue;
+              if(isAsian(ticker)&&!primary?.value&&first&&third&&!secondary&&!last&&!pendingDate){
+                noQuoteDates.push({date,sources:[firstSource,thirdSource]});
+                continue;
+              }
               const backupSource=sohuCode(ticker)?'Sohu':!isAsian(ticker)&&date===asOf?'CNBC':null;
               if(needsThird&&thirdError&&!backupSource)throw thirdError;
               if(!known&&!pendingDate&&last)known=archivedDecision(manualRecord||previous,{raw,id,ticker,primary,secondary:last});
@@ -309,7 +312,10 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
                 }
                 // Two reachable Asian histories can both omit a local holiday,
                 // even while a separate provider is offline.
-                if(!backup&&isAsian(ticker)&&!primary?.value&&!secondary&&!last&&(first||third)&&!pendingDate)continue;
+                if(!backup&&isAsian(ticker)&&!primary?.value&&!secondary&&!last&&(first||third)&&!pendingDate){
+                  noQuoteDates.push({date,sources:[first?firstSource:thirdSource,backupSource]});
+                  continue;
+                }
                 if(!backup&&(thirdError||firstError))throw thirdError||firstError;
               }
               const options={id,ticker,date,primary,secondary,third:last,basisThrough:priceBasisThrough(raw,asOf,now),now,previous};
@@ -335,7 +341,7 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
             const publishRows=current.filter((row,index)=>index>=current.length-3 || (lastPublished && row.date>lastPublished));
             if(!publishRows.length)throw Error('No independently verified current quotes');
             if(!isAsian(ticker)&&!current.some(item=>item.date===asOf))throw Error('Latest US close is unavailable');
-            results.push({id,ticker,source:[...new Set(publishRows.map(item=>item.source))].join(' / '),url:publishRows.at(-1).url,attempts:attempt+1,tolerance:toleranceFor(id,ticker),observations:publishRows});
+            results.push({id,ticker,source:[...new Set(publishRows.map(item=>item.source))].join(' / '),url:publishRows.at(-1).url,attempts:attempt+1,tolerance:toleranceFor(id,ticker),observations:publishRows,...(noQuoteDates.length?{noQuoteDates}:{})});
             records.push(...proposed);lastError=null;break;
           }catch(error){lastError=error;}
           if(attempt<retryDelays.length){log(`${id}: ${lastError.message}; refreshing sources in ${retryDelays[attempt]/1000}s`);await wait(retryDelays[attempt]);}

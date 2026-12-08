@@ -751,16 +751,19 @@ const ST = {};
     const i20 = Math.max(a.first, last - W20), yrs = D.dates ? (Date.parse(D.dates[last])-Date.parse(D.dates[i20]))/864e5/365.25 : (last - i20) / 52.1775;
     const cagr = yrs >= 1 ? Math.pow(c[last - a.first] / c[i20 - a.first], 1 / yrs) - 1 : null;
     const r = []; for (let j = i20 - a.first + 1; j < c.length; j++) r.push(Math.log(c[j] / c[j - 1]));
-    const mu = r.reduce((x, y) => x + y, 0) / r.length; const vol = Math.sqrt(r.reduce((x, y) => x + (y - mu) ** 2, 0) / r.length * 52.1775);
+    const mu = r.length ? r.reduce((x, y) => x + y, 0) / r.length : 0;
+    const vol = r.length ? Math.sqrt(r.reduce((x, y) => x + (y - mu) ** 2, 0) / r.length * 52.1775) : null;
     let pk = 0, mdd = 0; for (const x of c.slice(i20 - a.first)) { pk = Math.max(pk, x); mdd = Math.min(mdd, x / pk - 1); }
-    let sa = 0, ss = 0, n = 0; const ra = [], rs = [];
+    const ra = [], rs = [];
     for (let i = i20 + 1; i < N; i++) { if (spyR[i] == null) continue; ra.push(Math.log(P(id,i) / P(id,i-1))); rs.push(spyR[i]); }
-    n = ra.length; sa = ra.reduce((x, y) => x + y, 0) / n; ss = rs.reduce((x, y) => x + y, 0) / n;
+    const n = ra.length;
+    const sa = n ? ra.reduce((x, y) => x + y, 0) / n : 0, ss = n ? rs.reduce((x, y) => x + y, 0) / n : 0;
     let cov = 0, va = 0, vs = 0; for (let k = 0; k < n; k++) { cov += (ra[k] - sa) * (rs[k] - ss); va += (ra[k] - sa) ** 2; vs += (rs[k] - ss) ** 2; }
     const years = {}; let prevY = null, prevC = null;
     for (let i = a.first; i < N; i++) { const y = +ym(i).slice(0, 4); if (prevY !== null && y !== prevY) { if (years[prevY] && years[prevY].s != null) years[prevY].r = prevC / years[prevY].s - 1; } if (!years[y]) years[y] = { s: i > a.first ? c[i - a.first - 1] : null }; prevY = y; prevC = c[i - a.first]; }
     years[prevY].r = years[prevY].s != null ? prevC / years[prevY].s - 1 : null; years[prevY].ytd = true;
-    ST[id] = { cagr, full: last - W20 >= a.first, fromYear: ymd(wDate(a.first)).slice(0, 4), vol, mdd, corr: cov / Math.sqrt(va * vs), years };
+    const corr = va > 0 && vs > 0 && ra.some(v => v !== ra[0]) && rs.some(v => v !== rs[0]) ? cov / Math.sqrt(va * vs) : null;
+    ST[id] = { cagr, full: last - W20 >= a.first, fromYear: ymd(wDate(a.first)).slice(0, 4), vol, mdd, corr, years };
   }
 })();
 
@@ -1072,7 +1075,7 @@ function renderAssets() {
   const row = id => { const st = ST[id], a = A[id], m = D.assets[id], on = S.weights[id] != null, favorite = S.favorites.includes(id);
     return `<tr class="row" data-id="${id}" tabindex="0"><td><div class="tk">${assetLogo(id)}<div><b>${id}</b>${Object.hasOwn(mine, id) ? ' <span class="chip mine">你的候选</span>' : ''}${a.cur ? ` <span class="chip">${a.cur === 'CNY' ? '人民币' : '港币'}</span>` : ''}<span>${a.cn}${a.code ? ' · ' + a.code : ''} · ${a.cls}</span></div></div></td>
       <td>${riskHtml(a.risk)}</td><td title="${m.proxy ? '含替代标的接续历史；详见数据说明' : '使用自身可得历史'}">${spark(id)}${m.proxy ? '<span class="small muted">含接续</span>' : ''}</td>
-      <td class="r num ${st.cagr == null ? '' : st.cagr >= 0 ? 'pos' : 'neg'}">${cagrHtml(id)}</td><td class="r num">${fmtPct(st.vol)}</td><td class="r num neg">${fmtPct(st.mdd)}</td><td class="r num">${st.corr.toFixed(2)}</td><td class="r num">${a.kind === 'index' ? '<span class="muted" title="价格指数本身没有基金管理费">—</span>' : a.kind === 'stock' ? '<span class="muted" title="个股没有基金管理费，交易费用以券商为准">—</span>' : a.fee == null ? '<span class="muted">见公告</span>' : a.fee.toFixed(a.fee < 0.1 ? 4 : 2).replace(/0+$/, '').replace(/\.$/, '') + '%'}</td>
+      <td class="r num ${st.cagr == null ? '' : st.cagr >= 0 ? 'pos' : 'neg'}">${cagrHtml(id)}</td><td class="r num">${fmtPct(st.vol)}</td><td class="r num neg">${fmtPct(st.mdd)}</td><td class="r num">${(st.corr?.toFixed(2) ?? '—')}</td><td class="r num">${a.kind === 'index' ? '<span class="muted" title="价格指数本身没有基金管理费">—</span>' : a.kind === 'stock' ? '<span class="muted" title="个股没有基金管理费，交易费用以券商为准">—</span>' : a.fee == null ? '<span class="muted">见公告</span>' : a.fee.toFixed(a.fee < 0.1 ? 4 : 2).replace(/0+$/, '').replace(/\.$/, '') + '%'}</td>
       <td class="sub" style="min-width:220px;max-width:320px;font-size:12px;line-height:1.5">${esc(a.hold.split('。')[0])}。</td>
       <td class="r"><div class="asset-actions"><button class="favorite" type="button" data-favorite="${id}" aria-pressed="${favorite}" aria-label="${favorite ? '取消收藏' : '收藏'} ${a.cn} ${id}" title="${favorite ? '取消收藏' : '收藏'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.3-5.7-3-5.7 3 1.1-6.3L3.2 9.6l6.3-.9Z"/></svg></button><button class="add" type="button" data-add="${id}" aria-pressed="${on}" aria-label="${on ? '移出组合' : '加入组合'} ${id}">${on ? '✓' : '+'}</button></div></td></tr>`; };
   const layers = LAYERS.filter(layer => ['all', 'favorites', 'model'].includes(activeLayer) || layer.key === activeLayer)
@@ -1133,7 +1136,7 @@ function openDrawer(id) {
   $('#dTitle').innerHTML = `${id}<small>${a.cn}</small>`;
   $('#dSub').textContent = m.name || '';
   $('#dStats').innerHTML = [
-    ['20 年年化', cagrHtml(id)], ['年化波动', fmtPct(st.vol)], ['周收盘最大回撤', fmtPct(st.mdd)], ['与标普 500 相关（美元）', st.corr.toFixed(2)]
+    ['20 年年化', cagrHtml(id)], ['年化波动', fmtPct(st.vol)], ['周收盘最大回撤', fmtPct(st.mdd)], ['与标普 500 相关（美元）', (st.corr?.toFixed(2) ?? '—')]
   ].map(([l, v]) => `<div><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
   $('#dHoldTitle').textContent = a.kind === 'stock' ? '公司业务' : '持仓说明';
   $('#dHold').innerHTML = `<p>${esc(a.hold)}</p><p class="small muted">${a.kind === 'index' ? '指数本身没有基金管理费；跟踪指数的基金另有费用。' : a.kind === 'stock' ? '个股没有基金管理费；佣金、税费及其他交易费用以券商和适用规则为准。' : a.fee == null ? '管理费与托管费以基金公司最新公告为准。' : `费率约 ${a.fee}% / 年，以基金官网最新公告为准。`}${a.cur ? ` 以${a.cur === 'CNY' ? '人民币' : '港币'}计价；年化、波动和回撤按本币计算，相关性、回测和再平衡按每周汇率折算美元。` : ''}</p>`;
@@ -1151,7 +1154,7 @@ function openDrawer(id) {
   $('#dClose').focus();
 }
 // role texts may cite figures that move with new data, e.g. {years:IBIT} or {vol:IBIT}
-function fillFacts(t) { return t.replace(/\{(years|vol|mdd|cagr|corr):(\w+)\}/g, (m, k, id) => k === 'years' ? String(Math.floor((N - 1 - D.assets[id].first) / 52.1775)) : k === 'corr' ? ST[id].corr.toFixed(2) : fmtPct(ST[id][k], k === 'cagr' ? 1 : 0)); }
+function fillFacts(t) { return t.replace(/\{(years|vol|mdd|cagr|corr):(\w+)\}/g, (m, k, id) => k === 'years' ? String(Math.floor((N - 1 - D.assets[id].first) / 52.1775)) : k === 'corr' ? (ST[id].corr?.toFixed(2) ?? '—') : fmtPct(ST[id][k], k === 'cagr' ? 1 : 0)); }
 function proxyDesc(p) { return ({ QQQ: '同一指数的老牌 ETF', 'BTC-USD': '比特币美元价格', VTSMX: '先锋全市场指数基金', VGTSX: '先锋国际股票指数基金', VEIEX: '先锋新兴市场指数基金', VGSIX: '先锋房地产指数基金', 'GC=F': 'COMEX 黄金期货价格', VBMFX: '先锋综合债指数基金', VUSTX: '先锋长期国债基金', VFISX: '先锋短期国债基金' })[p] || '同类资产'; }
 function drawDrawerChart() {
   const id = dState.id; const data = dState.freq === 'M' ? monthly(id).map(({ time, open, high, low, close }) => ({ time, open, high, low, close })) : weekly(id);
