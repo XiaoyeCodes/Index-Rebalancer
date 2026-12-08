@@ -5735,7 +5735,7 @@ function backtest(cfg) {
   }
   const final = val.at(-1)?.[1] || 0;
   const xr = xirr([...flows, [flowDate(N - 1), final]]);
-  const yrs = D.dates ? (flowDate(N-1)-flowDate(s0))/864e5/365.25 : (N - 1 - s0) / 52.1775; const twr = yrs > 0 && nav.length ? Math.pow(nav.at(-1).c, 1 / yrs) - 1 : null;
+  const yrs = s0 >= N ? 0 : D.dates ? (flowDate(N-1)-flowDate(s0))/864e5/365.25 : (N - 1 - s0) / 52.1775; const twr = yrs > 0 && nav.length ? Math.pow(nav.at(-1).c, 1 / yrs) - 1 : null;
   // Unit NAV starts at 1 before the first purchase, so the initial fee also counts.
   let pk = 1, mdd = 0, mddAt = null; for (const p of nav) { if (p.c > pk) pk = p.c; const d = p.c / pk - 1; if (d < mdd) { mdd = d; mddAt = p.i; } }
   const r = []; for (let k = 1; k < nav.length; k++) r.push(Math.log(nav[k].c / nav[k - 1].c));

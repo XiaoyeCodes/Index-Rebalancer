@@ -169,9 +169,19 @@ for scenario in browser["scenarios"]:
             for symbol,q,p in zip(symbols,holdings,prices):
                 compare(published[symbol],q*p/balance,scenario["key"]+" monthly weight "+symbol+" "+str(i),"metric")
                 monthly_weight_checks+=1
-    flows.append((dates[-1],balances[-1]))
-    years = (data["n"]-1-begin)/52.1775 if "statisticsVersion" not in data else (dates[-1]-dates[begin]).days/365.25
-    reference = {"final":balances[-1],"invested":invested,"mdd":drawdown(nav,1),"xirr":irr(flows),"twr":nav[-1]**(1/years)-1 if years > 0 else None,"vol":statistics.pstdev([math.log(b/a) for a,b in zip(nav,nav[1:])])*math.sqrt(52.1775) if len(nav) > 1 else None,"turnYear":turnover/years if years > 0 else 0,"rebCount":reb_count}
+    contributions = len(flows)
+    final = balances[-1] if balances else 0
+    years = 0
+    if balances:
+        flows.append((dates[-1],final))
+        years = (data["n"]-1-begin)/52.1775 if "statisticsVersion" not in data else (dates[-1]-dates[begin]).days/365.25
+    else:
+        for field in ("val", "nav", "inv", "wHist", "log", "marks"):
+            if result[field]:
+                errors.append(scenario["key"]+" unexpected "+field+" before first eligible trading week")
+    if "durationYears" in result:
+        compare(result["durationYears"],years,scenario["key"]+" duration","metric")
+    reference = {"final":final,"invested":invested,"mdd":drawdown(nav,1),"xirr":irr(flows),"twr":nav[-1]**(1/years)-1 if years > 0 else None,"vol":statistics.pstdev([math.log(b/a) for a,b in zip(nav,nav[1:])])*math.sqrt(52.1775) if len(nav) > 1 else None,"turnYear":turnover/years if years > 0 else 0,"rebCount":reb_count}
     annual={}
     previous=None
     for day,value in zip(dates[begin:],nav):
@@ -193,7 +203,7 @@ for scenario in browser["scenarios"]:
     for j,(balance,value) in enumerate(zip(balances,nav)):
         compare(result["val"][j][1],balance,scenario["key"]+" balance "+str(j),"balance",1e-6)
         compare(result["nav"][j]["c"],value,scenario["key"]+" NAV "+str(j),"nav")
-    summaries.append({"key":scenario["key"],"name":scenario.get("name"),"start":dates[begin].isoformat(),"contributions":len(flows)-1,**reference})
+    summaries.append({"key":scenario["key"],"name":scenario.get("name"),"start":dates[begin].isoformat() if balances else None,"contributions":contributions,**reference})
 
 report = {"asOf":data["asOf"],"assets":len(data["assets"]),"backtests":len(summaries),"weeklyBalances":sum(len(s["result"]["val"]) for s in browser["scenarios"]),"yearlyChecks":yearly_checks,"monthlyWeightChecks":monthly_weight_checks,"maxAbsoluteErrors":max_errors,"failures":errors,"models":summaries}
 if len(sys.argv)>3:

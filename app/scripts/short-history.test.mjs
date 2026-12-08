@@ -20,11 +20,24 @@ test('a newly listed stock and a flat stock do not prevent independent publicati
     asset.actualFirst=snapshot.dates[asset.first];
     for(const key of ['o','h','l','c'])asset[key]=Array(count).fill(asset.lastClose);
   }
+  // Simulate the first Friday after a Wednesday listing. A model using it
+  // has no complete trading week yet; a Monday listing has just one.
+  const monday=Date.parse(snapshot.start)+(snapshot.n-1)*7*864e5;
+  const weekday=offset=>new Date(monday+offset*864e5).toISOString().slice(0,10);
+  snapshot.dates[snapshot.n-1]=snapshot.asOf=weekday(4);
+  for(const [id,offset] of [['QQQM',2],['SCHD',0]]){
+    const asset=snapshot.assets[id];
+    asset.first=snapshot.n-1;
+    asset.actualFirst=weekday(offset);
+    for(const key of ['o','h','l','c'])asset[key]=[asset.lastClose];
+  }
   const data=path.join(dir,'prices.json'),browser=path.join(dir,'browser.json');
   fs.writeFileSync(data,JSON.stringify(snapshot));
   const script=name=>fileURLToPath(new URL(name,import.meta.url));
   execFileSync(process.execPath,[script('./audit-export.mjs'),'--data',data,'--output',browser]);
-  const {statistics}=JSON.parse(fs.readFileSync(browser));
+  const {statistics,scenarios}=JSON.parse(fs.readFileSync(browser));
+  assert.ok(scenarios.some(s=>s.cfg.weights.QQQM && s.result.nav.length===0 && s.result.durationYears===0));
+  assert.ok(scenarios.some(s=>!s.cfg.weights.QQQM && s.cfg.weights.SCHD && s.result.nav.length===1));
   assert.equal(statistics.ANT.vol,null);
   assert.equal(statistics.ANT.corr,null);
   assert.equal(statistics.SPCX.vol,0);
