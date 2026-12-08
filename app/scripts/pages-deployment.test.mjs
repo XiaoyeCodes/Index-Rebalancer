@@ -47,3 +47,14 @@ test('the verified public artifact can confirm completion while Pages still repo
   assert.equal(checks,3);
   assert.deepEqual([...new Set(run.requests)],['1']);
 });
+
+test('a failed submission retries, an accepted request with a lost response is recognized, and permission failures stop',async()=>{
+  for(const alreadyLive of [true,false]){
+    let calls=0;
+    await deployPages({submit:async()=>{if(++calls===1)throw Object.assign(Error('503'),{status:503});return 'ok';},
+      readStatus:async()=>'succeed',isPublished:async()=>alreadyLive,wait:async()=>{},log:()=>{}});
+    assert.equal(calls,alreadyLive?1:2);
+  }
+  await assert.rejects(deployPages({submit:async()=>{throw Object.assign(Error('forbidden'),{status:403});},
+    wait:async()=>assert.fail('permanent response should not retry')}),/forbidden/);
+});

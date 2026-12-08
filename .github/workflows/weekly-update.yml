@@ -5,6 +5,7 @@ name: Market data catch-up
 on:
   schedule:
     - cron: '13 0,2,4 * * 2-6'
+    - cron: '47 */4 * * *' # Independent all-week recovery, including missed Friday closes.
   workflow_dispatch:
     inputs:
       force_update:
@@ -49,6 +50,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+      - name: Restore validated predecessor histories
+        if: steps.check.outputs.plan == 'update'
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: .private/market-proxies
+          key: market-proxies-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: market-proxies-v1-
+
       - name: Update data, rebuild page, commit and push
         if: steps.check.outputs.plan == 'update'
         id: prices
@@ -56,6 +66,14 @@ jobs:
         run: |
           echo "MARKET_STARTED_AT=$(date +%s%3N)" >> "$GITHUB_ENV"
           timeout --kill-after=20s 28m node app/scripts/update-retry.mjs --git --refresh-checkout
+
+      - name: Cache validated predecessor histories
+        if: steps.prices.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .private/market-proxies
+          key: market-proxies-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Record an exhausted update and notify once
         if: steps.prices.outcome == 'failure'

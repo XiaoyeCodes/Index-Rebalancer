@@ -54,7 +54,7 @@ async function openApplication(key,{token,iv,sealed},remember,restoring=false) {
       catch { throw Error('无法保持登录，请允许本站保存数据，或取消“保持登录”后重试。'); }
     } else await session.clear().catch(()=>{});
   }
-  window.privateAccount={pages:true,model,sync,device,
+  window.privateAccount={pages:true,canResume:remember||restoring,model,sync,device,
     loginHistory:kind=>request('history?kind='+encodeURIComponent(kind),{token}),
     verifyPassword:async password=>{
       try {return await authenticate('verify',password,{token});}

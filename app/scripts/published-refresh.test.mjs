@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const src=fs.readFileSync(new URL('../src.html',import.meta.url),'utf8');
+const code=src.slice(src.indexOf('let newerSnapshot'),src.indexOf('/* ---------------- boot'));
+const hash='a'.repeat(64),today='2026-12-07',old='2026-12-04';
+function page({edited=false,canResume=true,modal=false,route='#rebalance'}={}){
+  const locations=[],text={closest:()=>({classList:{toggle(){}}})};
+  const api={D:{asOf:old,assets:{},health:{checkedAt:old+'T23:00Z'}},SNAPSHOT_SHA:'b'.repeat(64),
+    fetch:async()=>({ok:true,json:async()=>api.manifest}),window:{privateAccount:{pages:true,canResume}},
+    location:{hash:route,href:'https://example.org/page?lang=zh'+route,replace:v=>locations.push(v)},
+    document:{hidden:false,querySelector:()=>modal},URL,AbortSignal,$:()=>text,
+    MarketCalendar:{expectedUSDate:()=>today,expectedFXDate:()=>today}};
+  api.manifest={dataSha256:hash,asOf:today,checkedAt:today+'T23:00Z'};
+  const ctx=vm.createContext(api);
+  vm.runInContext(code+(edited?'\neditedSinceLoad=true;':''),ctx);
+  return {api,locations,text,check:()=>vm.runInContext('checkPublishedData()',ctx)};
+}
+test('a resumed read-only tab opens the new snapshot while preserving the route and query',async()=>{
+  const {check,locations}=page();await check();
+  const url=new URL(locations[0]);
+  assert.equal(url.searchParams.get('market'),hash);assert.equal(url.searchParams.get('lang'),'zh');assert.equal(url.hash,'#rebalance');
+});
+test('drafts, dialogs, nonpersistent login and a cached older manifest never force a reload',async()=>{
+  for(const options of [{edited:true},{modal:true},{route:'#strategy'},{canResume:false}]){
+    const {check,locations,text}=page(options);await check();assert.deepEqual(locations,[]);assert.ok(text.textContent.includes(today));
+  }
+  const {api,check,locations}=page();api.manifest.asOf='2026-12-03';await check();assert.deepEqual(locations,[]);
+});

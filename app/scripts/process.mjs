@@ -3,6 +3,7 @@
 // chain is scaled onto it (splice point: 4 weeks after the later ticker's first trading week), oldest link last.
 // Weekly USD/CNY and USD/HKD closes are stored alongside so the page can express everything in dollars.
 import fs from 'fs';
+import Calendar from '../market-calendar.js';
 import { fileURLToPath } from 'url';
 import { CHAINS, FX, FX_PEG, HISTORY_START, STOCK_ISSUERS, fileFor, RAW_DIR, DATA_FILE } from './assets.mjs';
 
@@ -23,7 +24,7 @@ export function isClosed(ts, meta, now = Date.now()) {
     return Date.parse(day) + DAY + 3600000 <= now;
   if (day !== today) return day < today;
   const parts = new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(now)).split(':').map(Number);
-  const close = zone === 'Asia/Shanghai' ? 15 : 16;
+  const close = zone === 'Asia/Shanghai' ? 15 : zone === 'America/New_York' ? Calendar.closeHour(day) : 16;
   return parts[0] * 60 + parts[1] >= close * 60 + 30;
 }
 // week key = Monday of the bar's local trading date (exchange time), in days since epoch

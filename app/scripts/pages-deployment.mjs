@@ -9,8 +9,18 @@ export async function deployPages({submit,readStatus,isPublished,wait=pause,log=
   let lastStatus='not submitted';
   while(now()<deadline){
     if(!deployment){
-      deployment=await submit();
       submissions++;
+      try {deployment=await submit();}
+      catch(error){
+        const retryable=!error.status||error.status===408||error.status===429||error.status>=500;
+        if(!retryable||submissions>=3)throw error;
+        // A lost response can mean the POST was accepted. Check the actual
+        // site before trying to submit the same tested artifact again.
+        await wait(15000*submissions);
+        if(isPublished && await isPublished().catch(()=>false))return;
+        log('Retrying Pages submission after '+error.message);
+        continue;
+      }
     }
     let status;
     try {status=await readStatus(deployment);}

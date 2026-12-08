@@ -97,3 +97,14 @@ test('each source receives its own referer and exhausted network failures still 
   await assert.rejects(requestJSON(url,{run:async()=>{calls++;throw failure;},wait:async ms=>delays.push(ms)}),error=>error===failure);
   assert.equal(calls,3);assert.deepEqual(delays,[2000,6000]);
 });
+
+test('repeated host outages fail over quickly and an actual successful probe clears the cooldown',async()=>{
+  const hosts=new Map();let clock=0,calls=0;
+  const options={hosts,now:()=>clock,retryDelays:[],run:async()=>{calls++;throw Object.assign(Error('timeout'),{code:28});}};
+  for(const _ of [1,2])await assert.rejects(requestJSON(url,options),/timeout/);
+  await assert.rejects(requestJSON(url,options),/cooldown/);
+  assert.equal(calls,2);
+  clock+=60001;
+  await requestJSON(url,{...options,run:async()=>({stdout:'{}'})});
+  assert.equal(hosts.size,0);
+});

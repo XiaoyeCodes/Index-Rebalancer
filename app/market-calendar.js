@@ -16,11 +16,18 @@ const MarketCalendar = (() => {
     return new Set(dates);
   }
   function session(date) {const d=new Date(date+'T00:00:00Z');return ![0,6].includes(d.getUTCDay())&&!holidays(d.getUTCFullYear()).has(date);}
+  function closeHour(date) {
+    // Regular equities session. July 3 and Christmas Eve are early closes
+    // only when they are actually trading days.
+    const year=Number(date.slice(0,4));
+    const afterThanksgiving=iso(Date.parse(nth(year,11,4,4))+day);
+    return session(date)&&(date===afterThanksgiving||['07-03','12-24'].includes(date.slice(5)))?13:16;
+  }
   function expectedUSDate(now=Date.now()) {
     const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now)).map(p=>[p.type,p.value]));
     let stamp=Date.parse(`${parts.year}-${parts.month}-${parts.day}`);
     // Allow 90 minutes after the regular close for end-of-day feed publication.
-    if(+parts.hour*60 + +parts.minute < 17*60+30) stamp-=day;
+    if(+parts.hour*60 + +parts.minute < closeHour(iso(stamp))*60+90) stamp-=day;
     while(!session(iso(stamp))) stamp-=day;
     return iso(stamp);
   }
@@ -32,6 +39,6 @@ const MarketCalendar = (() => {
     while([0,6].includes(new Date(last).getUTCDay()))last-=day;
     return iso(last);
   }
-  return {session,expectedUSDate,expectedFXDate};
+  return {session,closeHour,expectedUSDate,expectedFXDate};
 })();
 if(typeof module==='object' && module.exports) module.exports=MarketCalendar;

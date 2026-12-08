@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {CHAINS,fileFor} from './assets.mjs';
 import {tradingDate} from './process.mjs';
 import {PRICE_FIELDS,fetchBars,sourceCodes,splitFactor,priceBasisThrough} from './quote-sources.mjs';
-import {chooseQuote,recoverRecentQuotes,replayAutomaticArchive,loadAutomaticArchive,validateAutomaticArchive,mergeQuoteEvidence,resolveHistoricalQuotes,importLegacyRepairs} from './automatic-quotes.mjs';
+import {restoreMissingAdjusted,chooseQuote,recoverRecentQuotes,replayAutomaticArchive,loadAutomaticArchive,validateAutomaticArchive,mergeQuoteEvidence,resolveHistoricalQuotes,importLegacyRepairs} from './automatic-quotes.mjs';
 
 const dates=['2026-11-12','2026-11-13','2026-11-16'],asOf=dates.at(-1),now=Date.parse('2026-11-17T06:00:00Z');
 const bar=value=>({open:value,high:value+1,low:value-1,close:value});
@@ -357,4 +357,24 @@ test('revising an automatic finding after a split uses each evidence record own 
   const replay=replayAutomaticArchive(revised.automatic,{rawDir:f.rawDir});
   assert.equal(replay.pending.length,0);assert.equal(f.read().indicators.quote[0].close[2],49);
   assert.equal(f.read().historicalReconciliations[0].sourceClose,50.5);
+});
+
+test('a missing middle trading day with no primary timestamp is recovered before publishing a later date',async t=>{
+  const f=fixture(t,'SPY');
+  f.raw.timestamp.splice(1,1);
+  for(const array of Object.values(f.raw.indicators.quote[0]))array.splice(1,1);
+  f.raw.indicators.adjclose[0].adjclose.splice(1,1);f.save();
+  const result=await run(f,network(f),{previousAsOf:dates[0]});
+  assert.deepEqual(result.newRecords.map(r=>r.date),[dates[1]]);
+  replayAutomaticArchive(result.automatic,{rawDir:f.rawDir});
+  assert.deepEqual(f.read().timestamp.map(ts=>tradingDate(ts,'America/New_York')),dates);
+});
+
+test('missing adjusted values use declared dividends and an observed anchor, and keep the original factors', t=>{
+  const raw=fixture(t,'SPY').raw, adjusted=raw.indicators.adjclose[0].adjclose;
+  adjusted.splice(0,3,99,null,null);
+  raw.events={dividends:{ex:{date:raw.timestamp[2],amount:1}}};
+  assert.equal(restoreMissingAdjusted(raw),2);
+  assert.deepEqual(adjusted,[99,99,100]);
+  adjusted.fill(null);assert.throws(()=>restoreMissingAdjusted(raw),/No reported adjustment factor/);
 });

@@ -2716,14 +2716,21 @@ function bindSharedBook() {
 }
 
 /* ---------------- snapshot freshness ---------------- */
-let newerSnapshot = false;
+let newerSnapshot = null, checkingSnapshot = false, editedSinceLoad = false;
+function refreshPublishedSnapshot() {
+  if (!newerSnapshot) return;
+  const href=new URL(location.href);
+  href.searchParams.set('market',newerSnapshot.dataSha256);
+  if(href.href===location.href)location.reload();
+  else location.replace(href.href);
+}
 function renderDataStatus() {
   const expected=MarketCalendar.expectedUSDate(),health=D.health;
   const fxExpected=[D.asOf,MarketCalendar.expectedFXDate()].sort()[0];
   const fxLag=D.fxAsOf && ['CNY','HKD'].some(cur=>D.fxAsOf[cur]<fxExpected);
   const overdue=D.asOf<expected || fxLag || (health?.checkedAt && Date.now()-Date.parse(health.checkedAt)>48*3600000);
   const warning=overdue || newerSnapshot || !!health?.warnings?.length;
-  const text=newerSnapshot?'已有新的校验数据':D.asOf<expected?`行情截至 ${D.asOf} · 待更新至 ${expected}`:fxLag?`行情截至 ${D.asOf} · 汇率待更新`:overdue?`行情截至 ${D.asOf} · 更新检查逾期`:`行情截至 ${D.asOf}${health?.warnings?.length?' · 部分日期待核对':''}`;
+  const text=newerSnapshot?(newerSnapshot.asOf>D.asOf?`新行情已发布至 ${newerSnapshot.asOf} · 当前 ${D.asOf}`:'已有新的校验数据'):D.asOf<expected?`行情截至 ${D.asOf} · 待更新至 ${expected}`:fxLag?`行情截至 ${D.asOf} · 汇率待更新`:overdue?`行情截至 ${D.asOf} · 更新检查逾期`:`行情截至 ${D.asOf}${health?.warnings?.length?' · 部分日期待核对':''}`;
   $('#dataAsOf').textContent=text;
   const box=$('#dataAsOf').closest('.data-status');
   box.classList.toggle('stale',warning);
@@ -2731,14 +2738,23 @@ function renderDataStatus() {
   $('#refreshData').hidden=!newerSnapshot;
 }
 async function checkPublishedData() {
-  if(!window.privateAccount?.pages || document.hidden) return;
+  if(!window.privateAccount?.pages || document.hidden || checkingSnapshot) return;
+  checkingSnapshot=true;
   try {
-    const response=await fetch('./data-status.json',{cache:'no-store'});
+    const response=await fetch('./data-status.json?check='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(10000)});
     if(!response.ok) return;
     const latest=await response.json();
-    if(latest.dataSha256 && latest.dataSha256!==SNAPSHOT_SHA) newerSnapshot=true;
+    if(!/^[a-f0-9]{64}$/.test(latest.dataSha256) || latest.dataSha256===SNAPSHOT_SHA ||
+       latest.asOf<D.asOf || !(Date.parse(latest.checkedAt)>Date.parse(newerSnapshot?.checkedAt||D.health?.checkedAt)))return;
+    newerSnapshot=latest;
     renderDataStatus();
+    const readOnly=['#rebalance','#assets','#history','#backtest',''].includes(location.hash);
+    if(latest.asOf>D.asOf && readOnly && window.privateAccount.canResume && !editedSinceLoad &&
+       !document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])') &&
+       !document.activeElement?.matches('input, select, textarea, [contenteditable="true"]') &&
+       new URL(location.href).searchParams.get('market')!==latest.dataSha256)refreshPublishedSnapshot();
   } catch(_) { /* Existing validated data remains visible while offline. */ }
+  finally {checkingSnapshot=false;}
 }
 
 /* ---------------- boot ---------------- */
@@ -2746,9 +2762,14 @@ function boot() {
   const last = D.asOf || ymd(wDate(N - 1));
   $('#dataSpan').textContent = `${ymd(wDate(D.assets.SPY.first)).slice(0, 4)}–${last.slice(0, 4)}`;
   renderDataStatus();
-  $('#refreshData').addEventListener('click',()=>location.reload());
+  $('#refreshData').addEventListener('click',refreshPublishedSnapshot);
+  document.addEventListener('input',()=>{editedSinceLoad=true;},{once:true});
+  document.addEventListener('submit',()=>{editedSinceLoad=true;},{once:true});
   setInterval(renderDataStatus,60000);
-  setInterval(checkPublishedData,15*60000);
+  setInterval(checkPublishedData,5*60000);
+  document.addEventListener('visibilitychange',checkPublishedData);
+  window.addEventListener('online',checkPublishedData);
+  window.addEventListener('pageshow',checkPublishedData);
   window.addEventListener('focus',checkPublishedData);
   checkPublishedData();
   const now = new Date();

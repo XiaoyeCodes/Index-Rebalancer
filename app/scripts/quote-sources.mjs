@@ -31,7 +31,7 @@ function closingStamp(stamp,date,raw,now) {
     !Calendar.session(date)||raw.meta.exchangeTimezoneName!=='America/New_York')return false;
   const end=raw.meta.currentTradingPeriod?.regular?.end;
   const reportedEnd=Number.isFinite(end)?nyClock.format(end*1000):'';
-  const hour=reportedEnd===date+' 13:00:00'?'13':'16';
+  const hour=reportedEnd===date+' 13:00:00'?'13':String(Calendar.closeHour(date));
   const wallNow=nyClock.format(now);
   return stamp>=date+' '+hour+':00:00'&&stamp<=date+' '+hour+':15:59'&&stamp<=wallNow&&wallNow>=date+' '+hour+':30:00';
 }
@@ -143,6 +143,6 @@ export function primaryObservation({ticker,raw,date,index,now=Date.now()}) {
   const quote=raw.indicators.quote[0],review=raw.historicalReconciliations?.find(item=>item.date===date),fill=raw.automaticQuoteFills?.find(item=>item.date===date);
   const canonicalBar=Object.fromEntries(PRICE_FIELDS.map(key=>[key,quote[key]?.[index]??null]));
   const bar=fill?.originalPrimaryFields||{...canonicalBar,...review?.sourceFields};
-  return {name:'Yahoo Finance',url:`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}`,ticker,currency:raw.meta.currency,
+  return {name:'Yahoo Finance',url:raw.yahooHistoryURL||`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}`,ticker,currency:raw.meta.currency,
     date,value:bar.close,bar,canonicalBar,checkedAt:new Date(now).toISOString(),sha256:digest({meta:raw.meta.symbol,date,bar})};
 }

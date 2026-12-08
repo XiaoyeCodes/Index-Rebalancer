@@ -3,10 +3,47 @@
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import Calendar from '../market-calendar.js';
 import {CHAINS,RAW_DIR,fileFor} from './assets.mjs';
 import {tradingDate} from './process.mjs';
 import {nasdaqHistoryURL,requestJSON,requestQuoteResponse} from './quote-http.mjs';
 import {classifyDisagreement,loadResolutions} from './reconcile-history.mjs';
+
+function verifiedClose(recentVerification,id,ticker,date,price) {
+  const matches=recentVerification?.results?.find(result=>result.id===id&&result.ticker===ticker)?.observations.filter(r=>r.date===date);
+  if(matches?.length!==1)return null;
+  const row=matches[0];
+  const sources=new Set(row?.supportingSources?.filter(name=>['Yahoo Finance','Nasdaq','Tencent Finance','CNBC'].includes(name)));
+  return row?.verified===true && sources.size>=2 && sources.has(row.source) && price>0 &&
+    Math.abs(row.primary-price)<=.011 && Math.abs(row.secondary-row.primary)<=.011 ? row : null;
+}
+
+// Retain a reproducible fingerprint of both the vendor's original prices and
+// the reviewed working prices. A change to any historical date or price
+// requires a fresh full audit against the provider.
+function fingerprint(raw,primary,original,through) {
+  const rows=[...primary].filter(([date])=>date<=through).sort(([a],[b])=>a.localeCompare(b));
+  return createHash('sha256').update(JSON.stringify([raw.meta.symbol,...rows.map(([date,price])=>[date,price,original.get(date)])])).digest('hex');
+}
+
+function extendVerifiedHistory(previous,{id,raw,data,primary,original,recentVerification}) {
+  if(!previous?.primaryHistorySha256 || previous.snapshotThrough>data.asOf || previous.unresolvedDifferences.length ||
+    previous.primaryHistorySha256!==fingerprint(raw,primary,original,previous.snapshotThrough))return null;
+  const extensions=[...(previous.verifiedAfterAudit||[])];
+  // Every intervening session, including those skipped by an earlier job,
+  // must have its own independent closing-price evidence.
+  for(let time=Date.parse(previous.snapshotThrough)+864e5;time<=Date.parse(data.asOf);time+=864e5){
+    const date=new Date(time).toISOString().slice(0,10);
+    if(!Calendar.session(date)&&!primary.has(date))continue;
+    const row=verifiedClose(recentVerification,id,raw.meta.symbol,date,primary.get(date));
+    if(!row)return null;
+    extensions.push({date,close:row.primary,sources:row.supportingSources});
+  }
+  const latest=verifiedClose(recentVerification,id,raw.meta.symbol,data.asOf,primary.get(data.asOf));
+  if(!latest)return null;
+  return {...previous,snapshotThrough:data.asOf,latestCloseSource:latest.source,reusedFullAudit:true,
+    verifiedAfterAudit:extensions,primaryHistorySha256:fingerprint(raw,primary,original,data.asOf)};
+}
 
 function auditSnapshot(response,{symbol,id,primary,original,raw,data,evidence,url,attempts,recentVerification}) {
   const rows=response.data?.tradesTable?.rows||[];
@@ -36,16 +73,20 @@ function auditSnapshot(response,{symbol,id,primary,original,raw,data,evidence,ur
   const through=[...seen].sort().at(-1);
   let latestCloseSource=null;
   if(!seen.has(data.asOf)){
-    const checked=recentVerification?.results?.find(result=>result.id===id&&result.ticker===raw.meta.symbol);
-    const independentlyVerified=checked?.observations?.find(item=>item.date===data.asOf&&item.verified===true&&new Set(item.supportingSources?.filter(source=>['Yahoo Finance','Nasdaq','Tencent Finance','CNBC'].includes(source))).size>=2&&item.supportingSources.includes(item.source)&&Number.isFinite(item.primary)&&Math.abs(item.primary-primary.get(data.asOf))<=.011&&Math.abs(item.secondary-item.primary)<=.011);
-    if(!independentlyVerified||through<checked.observations[0].date)throw Error(`exchange history is missing latest close ${data.asOf}`);
+    const independentlyVerified=verifiedClose(recentVerification,id,raw.meta.symbol,data.asOf,primary.get(data.asOf));
+    if(!independentlyVerified)throw Error(`exchange history is missing latest close ${data.asOf}`);
+    for(let time=Date.parse(through)+864e5;time<=Date.parse(data.asOf);time+=864e5){
+      const date=new Date(time).toISOString().slice(0,10);
+      if((Calendar.session(date)||primary.has(date))&&!verifiedClose(recentVerification,id,raw.meta.symbol,date,primary.get(date)))
+        throw Error('missing independent close for '+date);
+    }
     latestCloseSource=independentlyVerified.source;
   }
   if(!compared)throw Error('exchange history has no matching primary dates');
-  return {id,source:'Nasdaq',url,attempts,from:[...seen].sort()[0],to:through,snapshotThrough:data.asOf,latestCloseSource,responseSha256:createHash('sha256').update(JSON.stringify(response)).digest('hex'),compared,maxDifference,differences,unresolvedDifferences,canonicalDisagreements,missing,weeklyComparisons,weeklyDifferences,weeklyDisagreements:differences.filter(item=>weekDates.has(item.date)).length};
+  return {id,source:'Nasdaq',url,attempts,from:[...seen].sort()[0],to:through,fullAuditCheckedAt:new Date().toISOString(),fullAuditSnapshotThrough:data.asOf,snapshotThrough:data.asOf,latestCloseSource,primaryHistorySha256:fingerprint(raw,primary,original,data.asOf),responseSha256:createHash('sha256').update(JSON.stringify(response)).digest('hex'),compared,maxDifference,differences,unresolvedDifferences,canonicalDisagreements,missing,weeklyComparisons,weeklyDifferences,weeklyDisagreements:differences.filter(item=>weekDates.has(item.date)).length};
 }
 
-export async function auditHistory(data,{request=requestJSON,rawDir=RAW_DIR,evidence=loadResolutions(),recentVerification,
+export async function auditHistory(data,{request=requestJSON,rawDir=RAW_DIR,evidence=loadResolutions(),recentVerification,previousAudit,
   retryDelays=[10000,30000],wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),now=Date.now(),log=console.warn}={}) {
   const entries=Object.entries(CHAINS).filter(([,c])=>! /\.(SS|SZ|HK)$/.test(c.at(-1))),results=[],failures=[];
   let cursor=0;
@@ -65,7 +106,17 @@ export async function auditHistory(data,{request=requestJSON,rawDir=RAW_DIR,evid
           // Every attempt must identify the security and repeat the entire audit.
           requestUrl.searchParams.set('_',`${now}-${id}-${attempt}`);
           // requestJSON already handles bounded network retries.
-          const response=await requestQuoteResponse(requestUrl,request,{fresh:true});
+          let response;
+          try {response=await requestQuoteResponse(requestUrl,request,{fresh:true});}
+          catch(networkError){
+            // A malformed or conflicting received history still follows the full
+            // audit path below. Only unavailability can reuse earlier evidence.
+            const prior=previousAudit?.results?.find(item=>item.id===id);
+            const recovered=attempt===0 && extendVerifiedHistory(prior,{id,raw,data,primary,original,recentVerification});
+            if(!recovered)throw networkError;
+            log(id+': history unavailable; unchanged history through '+prior.snapshotThrough+' and all new closes independently verified');
+            results.push(recovered);break;
+          }
           let result,error;
           try {
             result=auditSnapshot(response.body,{symbol,id,primary,original,raw,data,evidence,url:response.url,attempts:attempt+1,recentVerification});

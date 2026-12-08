@@ -30,3 +30,9 @@ test('a current status file with an older public login page requires a fresh dep
   assert.equal(shellMatches(html,'b'.repeat(64)),false);
   assert.equal(shellMatches('<html>stale entry</html>',version),false);
 });
+
+test('a current session with an overdue verification has a heartbeat, while a missing publication can deploy first',()=>{
+  const old='2026-11-16T12:00:00Z',repo={...snapshot,health:{checkedAt:old}};
+  assert.equal(backupPlan(repo,{...live,checkedAt:old},{...options,heartbeat:true}),'update');
+  assert.equal(backupPlan(repo,null,{...options,heartbeat:true}),'deploy');
+});

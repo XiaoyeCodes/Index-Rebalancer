@@ -30,14 +30,28 @@ export async function requestQuoteResponse(input,request,options) {
   return {body,url:url.href};
 }
 
-export async function requestJSON(url,{fresh=false,run=runCurl,wait=pause,retryDelays=[2000,6000]}={}) {
+// If several requests to the same host exhaust their network retries, give
+// the other providers a turn. An expiring cooldown always allows a new probe.
+const unavailableHosts=new Map();
+const isOutage=e=>[5,6,7,28,35,52,55,56].includes(e.code) ||
+  (e.code===22 && /(?:error|returned error): (?:429|5\d\d)\b/i.test(e.stderr||e.message));
+
+export async function requestJSON(url,{fresh=false,run=runCurl,wait=pause,retryDelays=[2000,6000],hosts=run===runCurl?unavailableHosts:null,now=Date.now}={}) {
   const host=new URL(url).hostname;
+  const prior=hosts?.get(host);
+  if(prior?.until>now())throw Error(host+': repeated network failures; trying independent sources during cooldown');
   const referer=host.endsWith('.eastmoney.com')?'https://quote.eastmoney.com/':host.endsWith('.gtimg.cn')?'https://gu.qq.com/':host==='quote.cnbc.com'?'https://www.cnbc.com/':host==='q.stock.sohu.com'?'https://q.stock.sohu.com/':'https://www.nasdaq.com/';
   let error;
   for(let attempt=0;attempt<=retryDelays.length;attempt++)try {
     const headers=fresh||attempt?['-H','Cache-Control: no-cache','-H','Pragma: no-cache']:[];
-    const {stdout}=await run('curl',['--http1.1','-f','-sS','-L','-m','25','-A','Mozilla/5.0','-H','Accept: application/json','-H',`Referer: ${referer}`,...headers,url],{maxBuffer:4*1024*1024});
-    return JSON.parse(stdout);
+    const {stdout}=await run('curl',['--http1.1','-f','-sS','-L','--connect-timeout','6','-m','20','-A','Mozilla/5.0','-H','Accept: application/json','-H',`Referer: ${referer}`,...headers,url],{maxBuffer:4*1024*1024});
+    const parsed=JSON.parse(stdout);
+    hosts?.delete(host);
+    return parsed;
   }catch(e){error=e;if(attempt<retryDelays.length)await wait(retryDelays[attempt]);}
+  if(hosts&&isOutage(error)){
+    const failures=(hosts.get(host)?.failures||0)+1;
+    hosts.set(host,{failures,until:failures>=2?now()+60000:0});
+  }
   throw error;
 }

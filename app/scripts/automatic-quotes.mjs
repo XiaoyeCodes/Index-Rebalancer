@@ -1,5 +1,6 @@
 import fs from 'node:fs';
-import {CHAINS,RAW_DIR,fileFor} from './assets.mjs';
+import Calendar from '../market-calendar.js';
+import {CHAINS,HISTORY_START,RAW_DIR,fileFor} from './assets.mjs';
 import {tradingDate,isClosed} from './process.mjs';
 import {reconcileRaw,resolutionScale} from './reconcile-history.mjs';
 import {eastmoneyHistoryMirror,requestJSON} from './quote-http.mjs';
@@ -24,7 +25,7 @@ function sourceMatches(source,record) {
     const expected=(ticker.endsWith('.HK')?'116':ticker.endsWith('.SZ')?'0':'1')+'.'+(ticker.endsWith('.HK')?ticker.split('.')[0].padStart(5,'0'):ticker.split('.')[0]);
     identity=isAsian(ticker)&&url.searchParams.get('secid')===expected&&url.searchParams.get('fqt')==='0';
   }
-  const knownHost=sourceHosts[source.name]===url.hostname||(source.name==='Eastmoney'&&url.hostname===eastmoneyHistoryMirror);
+  const knownHost=sourceHosts[source.name]===url.hostname||(source.name==='Yahoo Finance'&&url.hostname==='query2.finance.yahoo.com')||(source.name==='Eastmoney'&&url.hostname===eastmoneyHistoryMirror);
   return identity&&source.ticker===ticker&&source.currency===record.currency&&source.date===record.date&&knownHost&&validBar(source.bar)&&samePrice(source.value,source.bar.close,1e-10);
 }
 
@@ -84,6 +85,40 @@ function dateAnchor(date,zone) {
   return (noon-(localAsUTC-noon))/1000;
 }
 
+// Reconstruct absent adjusted closes from reported dividends. The independent
+// full-history factor audit still checks the result against the observed rows.
+export function restoreMissingAdjusted(raw) {
+  const quote=raw.indicators.quote[0],adjusted=raw.indicators.adjclose[0].adjclose;
+  const missing=quote.close.filter((price,i)=>price>0 && adjusted[i]==null).length;
+  if(!missing)return 0;
+  const valid=quote.close.map((price,i)=>price>0?i:null).filter(i=>i!==null),anchor=[...valid].reverse().find(i=>adjusted[i]>0);
+  if(anchor==null)throw Error('No reported adjustment factor to anchor an automatic fill');
+  const dividends=new Map();
+  for(const event of Object.values(raw.events?.dividends||{})){
+    const day=tradingDate(event.date,raw.meta.exchangeTimezoneName);
+    dividends.set(day,(dividends.get(day)||0)+event.amount);
+  }
+  let factor=adjusted[anchor]/quote.close[anchor];
+  // If the latest bar was missing, use the vendor's total-return normalization
+  // at the end of the daily series and validate all prior factors independently.
+  if(anchor!==valid.at(-1))factor=1;
+  for(let n=valid.length-1;n>=0;n--){
+    const i=valid[n];if(adjusted[i]==null)adjusted[i]=quote.close[i]*factor;
+    if(n>0)factor*=1-(dividends.get(tradingDate(raw.timestamp[i],raw.meta.exchangeTimezoneName))||0)/quote.close[valid[n-1]];
+  }
+  return missing;
+}
+
+export function restoreDownloadedFactors(rawDir,tickers) {
+  const restored={};
+  for(const ticker of tickers){
+    const file=new URL(fileFor(ticker),rawDir), response=JSON.parse(fs.readFileSync(file));
+    const count=restoreMissingAdjusted(response.chart.result[0]);
+    if(count){restored[ticker]=count;fs.writeFileSync(file,JSON.stringify(response));}
+  }
+  return restored;
+}
+
 // Fill absent raw prices only; existing adjusted factors remain intact. The
 // independent dividend-factor audit is still required before any publication.
 export function fillVerifiedBar(input,record) {
@@ -106,17 +141,7 @@ export function fillVerifiedBar(input,record) {
   const wasMissing=!(quote.close[index]>0);
   for(const key of PRICE_FIELDS)quote[key][index]=bar[key];
   if(wasMissing)adjusted[index]=null;
-  const valid=quote.close.map((price,i)=>price>0?i:null).filter(i=>i!==null),anchor=[...valid].reverse().find(i=>adjusted[i]>0);
-  if(anchor==null)throw Error('No reported adjustment factor to anchor an automatic fill');
-  const dividends=Object.fromEntries(Object.values(raw.events?.dividends||{}).map(event=>[tradingDate(event.date,raw.meta.exchangeTimezoneName),event.amount]));
-  let factor=adjusted[anchor]/quote.close[anchor];
-  // If the latest bar was missing, use the vendor's total-return normalization
-  // at the end of the daily series and validate all prior factors independently.
-  if(anchor!==valid.at(-1))factor=1;
-  for(let n=valid.length-1;n>=0;n--){
-    const i=valid[n];if(!(adjusted[i]>0))adjusted[i]=quote.close[i]*factor;
-    if(n>0)factor*=1-(dividends[tradingDate(raw.timestamp[i],raw.meta.exchangeTimezoneName)]||0)/quote.close[valid[n-1]];
-  }
+  restoreMissingAdjusted(raw);
   raw.automaticQuoteFills=[...(raw.automaticQuoteFills||[]).filter(item=>item.date!==record.date),{id:record.id,ticker,date:record.date,reviewedAt:record.reviewedAt,sources:record.sources.map(source=>source.name),ohlc:bar,originalPrimaryFields:priorFill?.originalPrimaryFields||originalFields,timestampBasis:'local-calendar-date anchor'}];
   return raw;
 }
@@ -200,7 +225,7 @@ function archivedDecision(record,{raw,id,ticker,primary,secondary}) {
   return null;
 }
 
-export async function recoverRecentQuotes({asOf,rawDir=RAW_DIR,archive={schemaVersion:1,records:[]},manual={records:[]},pending=[],request=requestJSON,now=Date.now(),retryDelays=[10000,30000],wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),log=console.warn,entries=Object.entries(CHAINS)}={}) {
+export async function recoverRecentQuotes({asOf,previousAsOf,rawDir=RAW_DIR,archive={schemaVersion:1,records:[]},manual={records:[]},pending=[],request=requestJSON,now=Date.now(),retryDelays=[10000,30000],wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),log=console.warn,entries=Object.entries(CHAINS)}={}) {
   const results=[],records=[],failures=[];let cursor=0;
   async function worker(){
     while(cursor<entries.length){
@@ -210,7 +235,15 @@ export async function recoverRecentQuotes({asOf,rawDir=RAW_DIR,archive={schemaVe
         const existing=raw.timestamp.map((time,index)=>({date:tradingDate(time,raw.meta.exchangeTimezoneName),index,time})).filter(item=>item.date<=asOf&&isClosed(item.time,raw.meta,now));
         const recent=existing.filter(item=>quote.close[item.index]>0).slice(-3).map(item=>item.date);
         const invalid=existing.filter(item=>(Date.parse(asOf)-Date.parse(item.date))/864e5<=20&&!validBar(Object.fromEntries(PRICE_FIELDS.map(key=>[key,quote[key]?.[item.index]])))).map(item=>item.date);
-        const dates=[...new Set([...recent,...invalid,asOf,...pending.filter(record=>record.id===id).map(record=>record.date)])].sort();
+        const sessions=[];
+        const from=[recent[0]||asOf,previousAsOf||asOf].sort()[0];
+        const inception=HISTORY_START[ticker]||(raw.meta.firstTradeDate?tradingDate(raw.meta.firstTradeDate,raw.meta.exchangeTimezoneName):null);
+        for(let time=Date.parse(from)+864e5;time<=Date.parse(asOf);time+=864e5){
+          const date=new Date(time).toISOString().slice(0,10);
+          if(inception&&date<inception)continue;
+          if(isAsian(ticker)?![0,6].includes(new Date(time).getUTCDay()):Calendar.session(date))sessions.push(date);
+        }
+        const dates=[...new Set([...recent,...sessions,...invalid,asOf,...pending.filter(record=>record.id===id).map(record=>record.date)])].sort();
         if(!dates.length)throw Error('No primary quote dates');
         const firstSource=isAsian(ticker)?'Tencent Finance':'Nasdaq',thirdSource=isAsian(ticker)?'Eastmoney':'Tencent Finance';
         let lastError;
@@ -261,10 +294,11 @@ export async function recoverRecentQuotes({asOf,rawDir=RAW_DIR,archive={schemaVe
                 ...(decision.archived?{archivedResolution:true}:{}),
                 ...(decision.record?{resolution:decision.record.action,originalPrimary:primary?.value??null,originalSecondary:secondary?.value??null}:{}),...(firstError?{unavailableSource:firstSource}: {})});
             }
-            const current=observations.filter(item=>!pending.some(record=>record.id===id&&record.date===item.date)||recent.includes(item.date)||item.date===asOf).slice(-3);
-            if(!current.length)throw Error('No independently verified current quotes');
+            const current=observations.filter(item=>!pending.some(record=>record.id===id&&record.date===item.date)||recent.includes(item.date)||item.date===asOf);
+            const publishRows=current.filter((row,index)=>index>=current.length-3 || (previousAsOf && row.date>previousAsOf));
+            if(!publishRows.length)throw Error('No independently verified current quotes');
             if(!isAsian(ticker)&&!current.some(item=>item.date===asOf))throw Error('Latest US close is unavailable');
-            results.push({id,ticker,source:[...new Set(current.map(item=>item.source))].join(' / '),url:current.at(-1).url,attempts:attempt+1,tolerance:toleranceFor(id,ticker),observations:current});
+            results.push({id,ticker,source:[...new Set(publishRows.map(item=>item.source))].join(' / '),url:publishRows.at(-1).url,attempts:attempt+1,tolerance:toleranceFor(id,ticker),observations:publishRows});
             records.push(...proposed);lastError=null;break;
           }catch(error){lastError=error;}
           if(attempt<retryDelays.length){log(`${id}: ${lastError.message}; refreshing sources in ${retryDelays[attempt]/1000}s`);await wait(retryDelays[attempt]);}

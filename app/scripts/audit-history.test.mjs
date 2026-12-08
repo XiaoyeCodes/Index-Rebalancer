@@ -183,3 +183,26 @@ test('a wrong asset, date, price, duplicate source vote or unverified flag canno
     });
   }
 });
+
+test('a Nasdaq outage rechecks the exact historical price fingerprint and every intervening new session',async t=>{
+  const rawDir=fixture(t),evidence={records:[]};
+  const first=await auditHistory(data,{rawDir,evidence,retryDelays:[],request:async href=>response(new URL(href).pathname.split('/')[3])});
+  const file=new URL(fileFor('MSFT'),rawDir),envelope=JSON.parse(fs.readFileSync(file)),raw=envelope.chart.result[0];
+  for(const date of ['2026-11-13','2026-11-16']){
+    raw.timestamp.push(Date.parse(date+'T14:30Z')/1000);raw.indicators.quote[0].close.push(530);
+  }
+  const save=()=>fs.writeFileSync(file,JSON.stringify(envelope));save();
+  const observations=['2026-11-13','2026-11-16'].map(date=>({date,source:'Tencent Finance',supportingSources:['Yahoo Finance','Tencent Finance'],verified:true,primary:530,secondary:530}));
+  const check=async(rows,request=async()=>{throw Error('Nasdaq connection lost');})=>{
+    const out=await auditHistory({...data,asOf:'2026-11-16'},{rawDir,evidence,previousAudit:first,retryDelays:[],request,log:()=>{},
+      recentVerification:{results:[{id:'MSFT',ticker:'MSFT',observations:rows}]}});
+    return out.results.find(r=>r.id==='MSFT');
+  };
+  const extended=await check(observations);
+  assert.equal(extended.reusedFullAudit,true);
+  assert.deepEqual(extended.verifiedAfterAudit.map(item=>item.date),observations.map(item=>item.date));
+  assert.equal(extended.responseSha256,first.results.find(row=>row.id==='MSFT').responseSha256);
+  assert.equal(await check(observations.slice(1)),undefined);
+  assert.equal(await check(observations,async()=>response('OTHER')),undefined);
+  raw.indicators.quote[0].close[0]++;save();assert.equal(await check(observations),undefined);
+});

@@ -7,7 +7,7 @@ import Calendar from '../market-calendar.js';
 const site='https://xiaoyecodes.github.io/Index-Rebalancer/';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
-export function backupPlan(snapshot,live,{now=Date.now(),manual=false,dataSha256,sourceCommit}={}) {
+export function backupPlan(snapshot,live,{now=Date.now(),manual=false,heartbeat=false,dataSha256,sourceCommit}={}) {
   const expected=Calendar.expectedUSDate(now);
   const fxExpected=[snapshot.asOf,Calendar.expectedFXDate(now)].sort()[0];
   const fxLate=['CNY','HKD'].some(code=>!(snapshot.fxAsOf?.[code]>=fxExpected));
@@ -18,7 +18,8 @@ export function backupPlan(snapshot,live,{now=Date.now(),manual=false,dataSha256
   if(live?.asOf===snapshot.asOf){
     if(checked>localTime)return 'current';
     if(checked===localTime&&dataSha256===live.dataSha256&&live.sourceCommit===sourceCommit&&
-       ['CNY','HKD'].every(code=>live.fxDates?.[code]===snapshot.fxAsOf[code]))return 'current';
+       ['CNY','HKD'].every(code=>live.fxDates?.[code]===snapshot.fxAsOf[code]))
+      return heartbeat && now-localTime>=20*3600000?'update':'current';
   }
   return 'deploy';
 }
@@ -57,7 +58,8 @@ export async function currentPublication(snapshot,bytes,commit) {
 }
 
 export function matchesDeployment(local,live) {
-  return ['asOf','checkedAt','dataSha256','applicationSha256','sourceCommit'].every(key=>typeof local[key]==='string'&&local[key].length>0&&local[key]===live?.[key]);
+  return ['asOf','checkedAt','dataSha256','applicationSha256','sourceCommit'].every(key=>typeof local[key]==='string'&&local[key].length>0&&local[key]===live?.[key]) &&
+    ['fxDates','assetDates'].every(field=>Object.entries(local[field]||{}).every(([id,date])=>live?.[field]?.[id]===date));
 }
 
 export async function servesDeployment(target) {
@@ -82,9 +84,10 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===fs.realpathSync(process.arg
     let live;
     try{live=await readLive();}catch(error){console.warn(error.message);}
     const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-    let plan=backupPlan(snapshot,live,{dataSha256,sourceCommit,manual:process.env.FORCE_UPDATE==='true'});
+    const options={dataSha256,sourceCommit,manual:process.env.FORCE_UPDATE==='true'};
+    let plan=backupPlan(snapshot,live,options);
     if(plan==='current'){
-      try{if(!await publishedFilesMatch(live))plan='deploy';}
+      try{plan=await publishedFilesMatch(live)?backupPlan(snapshot,live,{...options,heartbeat:true}):'deploy';}
       catch(error){console.warn(error.message);plan='deploy';}
     }
     const message=`Repository close ${snapshot.asOf}, website close ${live?.asOf||'unavailable'}, expected NYSE close ${Calendar.expectedUSDate()}, action ${plan}`;

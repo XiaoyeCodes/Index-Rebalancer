@@ -16,7 +16,10 @@ for file in directory.glob("*.json"):
     adjusted=raw["indicators"]["adjclose"][0]["adjclose"]
     valid=[(t,p,a) for t,p,a in zip(raw["timestamp"],prices,adjusted) if p and a and p>0 and a>0]
     utcday=lambda stamp:datetime.fromtimestamp(stamp,timezone.utc).date().isoformat()
-    events={utcday(e["date"]):e["amount"] for e in raw.get("events",{}).get("dividends",{}).values()}
+    events={}
+    for e in raw.get("events",{}).get("dividends",{}).values():
+        day=utcday(e["date"])
+        events[day]=events.get(day,0)+e["amount"]
     factor=valid[-1][2]/valid[-1][1]
     worst=0
     for previous,current in reversed(list(zip(valid,valid[1:]))):

@@ -1,0 +1,32 @@
+name: Request website recovery
+on:
+  push:
+    branches: [automation/pages-recovery]
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Run the existing production deployment on main
+        id: request
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "MARKET_STARTED_AT=$(date +%s%3N)" >> "$GITHUB_ENV"
+          for delay in 0 10 30; do
+            sleep "$delay"
+            if gh workflow run deploy-pages.yml --ref main --repo "$GITHUB_REPOSITORY"; then exit 0; fi
+          done
+          exit 1
+      - name: Report a failed request once per incident
+        if: steps.request.outcome == 'failure'
+        run: node app/scripts/market-incident.mjs pages

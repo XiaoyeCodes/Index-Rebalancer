@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {clockRequests,runMarketTick,sessionForSlot} from '../../sync/market-clock.js';
 
-const date='2026-11-18',live={asOf:date,fxDates:{CNY:date,HKD:date}};
+const date='2026-11-18',live={asOf:date,checkedAt:'2026-11-18T21:30:00Z',fxDates:{CNY:date,HKD:date}};
 const at=hm=>Date.parse('2026-11-19T'+hm+':00+08:00');
 const requests=(data=live)=>({readSite:async()=>data,dispatch:async()=>{}});
 
@@ -10,8 +10,8 @@ test('the independent clock follows the NYSE cutoff in both time zones and skips
   assert.equal(sessionForSlot(at('06:23')),null);
   assert.equal(sessionForSlot(at('06:33')).date,date);
   assert.equal(sessionForSlot(Date.parse('2026-07-08T05:33:00+08:00')).date,'2026-07-07');
-  assert.equal(sessionForSlot(Date.parse('2026-11-27T08:13:00+08:00')),null); // Thanksgiving
-  assert.equal(sessionForSlot(Date.parse('2026-11-22T10:13:00+08:00')),null);
+  assert.equal(sessionForSlot(Date.parse('2026-11-27T08:13:00+08:00')).date,'2026-11-25'); // Thanksgiving
+  assert.equal(sessionForSlot(Date.parse('2026-11-22T10:13:00+08:00')).date,'2026-11-20');
   assert.equal(sessionForSlot(at('16:03')),null);
 });
 
@@ -54,4 +54,16 @@ test('the clock posts a single fixed event to its own private repository and acc
   await assert.rejects(clockRequests(env,async()=>new Response(null,{status:307,headers:{Location:'https://other.example/'}})).dispatch(payload),/HTTP 307/);
   await assert.rejects(clockRequests({...env,GITHUB_BACKUP_REPOSITORY:'other/repo'},()=>assert.fail()).dispatch(payload),/credential/);
   await assert.rejects(clockRequests(env,async()=>new Response(null,{status:403})).dispatch(payload),/HTTP 403/);
+});
+
+test('a late Friday close or overdue heartbeat still gets weekend retries and stops after verification',async()=>{
+  const date='2026-12-04',at=Date.parse('2026-12-06T15:13:00+08:00');
+  const sent=[],io={readSite:async()=>({...live,asOf:date,fxDates:{CNY:date,HKD:date}}),dispatch:async p=>sent.push(p)};
+  let state=await runMarketTick(null,at,io);
+  state=await runMarketTick(state,at+30*60000,io);
+  assert.equal(sent.length,2);
+  io.readSite=async()=>({asOf:date,fxDates:{CNY:date,HKD:date},checkedAt:new Date(at).toISOString()});
+  state=await runMarketTick(state,at+60*60000,io);
+  assert.equal(state.outcome,'website-current');
+  assert.equal(sent.length,2);
 });

@@ -57,3 +57,11 @@ test('verification follows an already closed available session before the public
   spy.timestamp.pop();spy.indicators.quote[0].close.pop();
   assert.equal(targetClosingDate(spy,Date.parse('2026-11-16T23:00Z')),'2026-11-16','missing Monday must be recovered rather than silently publishing Friday');
 });
+
+test('early closes use the exchange holiday schedule in EST and EDT',()=>{
+  assert.equal(Calendar.expectedUSDate(Date.parse('2026-11-27T19:29Z')),'2026-11-25');
+  assert.equal(Calendar.expectedUSDate(Date.parse('2026-11-27T19:30Z')),'2026-11-27');
+  assert.equal(Calendar.expectedUSDate(Date.parse('2028-07-03T18:30Z')),'2028-07-03');
+  assert.equal(Calendar.closeHour('2026-12-24'),13);
+  assert.equal(Calendar.closeHour('2026-07-02'),16);
+});
