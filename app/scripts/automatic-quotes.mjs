@@ -204,6 +204,32 @@ export function chooseQuote({id,ticker,date,primary,secondary,third,basisThrough
   return {accepted:record.acceptedClose,verifier:action==='retain-primary'?third:secondary,record};
 }
 
+// A fourth independent provider may resolve a three-way disagreement. Require
+// one unambiguous match and keep every dissenting observation in the archive.
+function confirmWithFourth(options,fourth) {
+  const {id,ticker,primary,secondary,third}=options;
+  if(!fourth || new Set([secondary.name,third.name,fourth.name]).size!==3)return null;
+  const tolerance=toleranceFor(id,ticker);
+  const primaryValid=validBar(primary?.bar);
+  const supportsPrimary=primaryValid && samePrice(primary.value,fourth.value,tolerance);
+  const matches=[secondary,third].filter(source=>sameBar(source.bar,fourth.bar,tolerance));
+  if(matches.length+Number(!!supportsPrimary)!==1)return null;
+  let decision;
+  if(supportsPrimary){
+    if(sameBar(secondary.bar,third.bar,tolerance))return null;
+    decision=chooseQuote({...options,third:fourth});
+  }else{
+    const winner=matches[0],other=winner===secondary?third:secondary;
+    if((primaryValid&&samePrice(primary.value,other.value,tolerance)) || sameBar(winner.bar,other.bar,tolerance))return null;
+    decision=chooseQuote({...options,secondary:winner,third:fourth});
+  }
+  if(!decision.record)return null;
+  decision.record.sources=[primary,secondary,third,fourth].filter(Boolean);
+  decision.record.originalSecondarySource=secondary.name;
+  decision.record.originalSecondaryClose=secondary.value;
+  return decision;
+}
+
 export function addAutomaticRecords(archive,records) {
   const next=structuredClone(archive);
   for(const record of records){const index=next.records.findIndex(item=>item.id===record.id&&item.date===record.date);if(index<0)next.records.push(record);else next.records[index]=record;}
@@ -286,7 +312,17 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
                 if(!backup&&isAsian(ticker)&&!primary?.value&&!secondary&&!last&&(first||third)&&!pendingDate)continue;
                 if(!backup&&(thirdError||firstError))throw thirdError||firstError;
               }
-              const decision=known||chooseQuote({id,ticker,date,primary,secondary,third:last,basisThrough:priceBasisThrough(raw,asOf,now),now,previous});
+              const options={id,ticker,date,primary,secondary,third:last,basisThrough:priceBasisThrough(raw,asOf,now),now,previous};
+              let decision=known;
+              if(!decision)try {decision=chooseQuote(options);}
+              catch(disagreement){
+                if(!backupSource || !secondary || !last || last.name===backupSource)throw disagreement;
+                try {
+                  backupFeed??=await fetchBars({id,ticker,raw,source:backupSource,from:dates[0],to:asOf,request,now,attempt});
+                  decision=confirmWithFourth(options,sourceObservation(backupFeed,date));
+                }catch(error){log(id+' '+date+' '+backupSource+': '+error.message);}
+                if(!decision)throw disagreement;
+              }
               if(manualRecord&&decision.record)throw Error(`${id} ${date}: a manually reviewed value changed; human review is required`);
               if(decision.record)proposed.push(decision.record);
               observations.push({date,primary:decision.accepted,secondary:decision.verifier.value,difference:Math.abs(decision.accepted-decision.verifier.value),source:decision.verifier.name,url:decision.verifier.url,

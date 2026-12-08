@@ -378,3 +378,25 @@ test('missing adjusted values use declared dividends and an observed anchor, and
   assert.deepEqual(adjusted,[99,99,100]);
   adjusted.fill(null);assert.throws(()=>restoreMissingAdjusted(raw),/No reported adjustment factor/);
 });
+
+test('an independent fourth quote can resolve a three-way disagreement and preserves the dissenting evidence',async t=>{
+  const f=fixture(t);flat(f,104);
+  const data=value=>dates.map(day=>({date:day,...bar(day===asOf?value:100)}));
+  const net=network(f,{tencent:data(100),eastmoney:data(102)});
+  const request=async(url,options)=>{
+    if(!url.includes('q.stock.sohu.com'))return net.request(url,options);
+    return [{status:0,code:'cn_'+f.ticker.slice(0,6),hq:data(102).map(r=>[r.date,r.open,r.close,0,0,r.low,r.high])}];
+  };
+  const result=await run(f,{request}),record=result.newRecords[0];
+  assert.equal(record.acceptedClose,102);
+  assert.deepEqual(record.sources.map(s=>[s.name,s.value]),[['Yahoo Finance',104],['Tencent Finance',100],['Eastmoney',102],['Sohu',102]]);
+  assert.equal(record.originalSecondaryClose,100);
+  validateAutomaticArchive(result.automatic);
+});
+test('a fourth quote that agrees with neither independent bar cannot overwrite the primary close',async t=>{
+  const f=fixture(t);flat(f,104);
+  const net=network(f,{eastmoney:dates.map(date=>({date,...bar(date===asOf?102:100)}))});
+  const request=(url,options)=>url.includes('q.stock.sohu.com')?[{status:0,code:'cn_'+f.ticker.slice(0,6),hq:[[asOf,108,108,0,0,107,109]]}]:net.request(url,options);
+  await assert.rejects(run(f,{request}),/disagree|ambiguous/);
+  assert.equal(f.read().indicators.quote[0].close.at(-1),104);
+});
