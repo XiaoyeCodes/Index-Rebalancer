@@ -3,6 +3,8 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import Calendar from '../market-calendar.js';
+import {fetchBars,sohuCode} from './quote-sources.mjs';
+import {requestJSON} from './quote-http.mjs';
 
 const site='https://xiaoyecodes.github.io/Index-Rebalancer/';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -22,6 +24,35 @@ export function backupPlan(snapshot,live,{now=Date.now(),manual=false,heartbeat=
       return heartbeat && now-localTime>=20*3600000?'update':'current';
   }
   return 'deploy';
+}
+
+// Asian exchanges have a different holiday calendar and individual securities
+// can be suspended. Probe for actual newer bars, without synthesizing a session
+// or regenerating a complete release every time both feeds report no trading.
+export async function localQuotePlan(snapshot,{get=fetchBars,log=console.warn}={}) {
+  const late=Object.entries(snapshot.assets||{}).filter(([,a])=>['CNY','HKD'].includes(a.currency)&&a.asOf<snapshot.asOf);
+  if(!late.length)return 'current';
+  let cursor=0,refresh=false;
+  async function probe(){
+    while(!refresh && cursor<late.length){
+      const [id,asset]=late[cursor++],ticker=asset.ticker;
+      const from=new Date(Date.parse(asset.asOf)+864e5).toISOString().slice(0,10);
+      const raw={meta:{symbol:ticker,currency:asset.currency,exchangeTimezoneName:asset.currency==='CNY'?'Asia/Shanghai':'Asia/Hong_Kong'}};
+      const sources=['Tencent Finance',sohuCode(ticker)?'Sohu':'Eastmoney'];
+      let replies=0;
+      for(const source of sources){
+        try {
+          const feed=await get({id,ticker,source,raw,from,to:snapshot.asOf,through:snapshot.asOf,
+            request:(url,options)=>requestJSON(url,{...options,retryDelays:[]})});
+          replies++;
+          if(feed.bars.some(row=>row.date>=from && row.date<=snapshot.asOf)){refresh=true;break;}
+        }catch(error){log(id+' '+source+': '+error.message);}
+      }
+      if(!replies)refresh=true;
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(late.length,4)},probe));
+  return refresh?'update':'wait-local';
 }
 
 async function readPublic(file,version) {
@@ -59,6 +90,7 @@ export async function currentPublication(snapshot,bytes,commit) {
 
 export function matchesDeployment(local,live) {
   return ['asOf','checkedAt','dataSha256','applicationSha256','sourceCommit'].every(key=>typeof local[key]==='string'&&local[key].length>0&&local[key]===live?.[key]) &&
+    (!local.marketDataSha256||local.marketDataSha256===live?.marketDataSha256) &&
     ['fxDates','assetDates'].every(field=>Object.entries(local[field]||{}).every(([id,date])=>live?.[field]?.[id]===date));
 }
 
@@ -90,6 +122,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===fs.realpathSync(process.arg
       try{plan=await publishedFilesMatch(live)?backupPlan(snapshot,live,{...options,heartbeat:true}):'deploy';}
       catch(error){console.warn(error.message);plan='deploy';}
     }
+    if(plan==='current')plan=await localQuotePlan(snapshot);
     const message=`Repository close ${snapshot.asOf}, website close ${live?.asOf||'unavailable'}, expected NYSE close ${Calendar.expectedUSDate()}, action ${plan}`;
     console.log(message);
     if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'plan='+plan+'\n');

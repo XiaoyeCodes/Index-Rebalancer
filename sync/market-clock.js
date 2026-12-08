@@ -24,12 +24,14 @@ export async function runMarketTick(previous,time,{readSite,dispatch}) {
   const age=time-Date.parse(live?.checkedAt);
   const current=live?.asOf>=slot.date && Number.isFinite(age) && age>=0 && age<20*60*minute &&
     ['CNY','HKD'].every(code=>live.fxDates?.[code]>=expectedFX);
-  const state={scheduledAt,expectedClose:slot.date,websiteClose:live?.asOf??null,
+  const localPending=Object.entries(live?.assetDates||{}).filter(([,date])=>date<live.asOf).map(([id])=>id);
+  const state={scheduledAt,expectedClose:slot.date,websiteClose:live?.asOf??null,localPending,
     lastDispatchAt:previous?.lastDispatchAt??null,lastDispatchFor:previous?.lastDispatchFor??null};
   const first=state.lastDispatchFor!==slot.date && (slot.morning || !current);
   const retryDue=!state.lastDispatchAt || time-Date.parse(state.lastDispatchAt)>=30*minute;
-  if(first||slot.checkpoint||previous?.outcome==='dispatch-failed'||(!current&&retryDue)){
-    const reason=slot.checkpoint?'checkpoint':first?'first-check':'still-behind';
+  const localProbeDue=localPending.length && (!state.lastDispatchAt||time-Date.parse(state.lastDispatchAt)>=120*minute);
+  if(first||slot.checkpoint||previous?.outcome==='dispatch-failed'||(!current&&retryDue)||localProbeDue){
+    const reason=slot.checkpoint?'checkpoint':first?'first-check':current&&localProbeDue?'local-market-check':'still-behind';
     try{
       await dispatch({scheduled_at:scheduledAt,expected_close:slot.date,reason});
       return {...state,outcome:'dispatch-accepted',reason,lastDispatchAt:scheduledAt,lastDispatchFor:slot.date};
@@ -37,7 +39,7 @@ export async function runMarketTick(previous,time,{readSite,dispatch}) {
       return {...state,outcome:'dispatch-failed',reason,error:error.message};
     }
   }
-  return {...state,outcome:current?'website-current':'waiting-for-update'};
+  return {...state,outcome:!current?'waiting-for-update':localPending.length?'waiting-for-local-quote':'website-current'};
 }
 
 export function clockRequests(env,fetcher=fetch) {

@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+
 // Which Yahoo tickers make up each asset's history, oldest first.
 // The last ticker is the asset itself; earlier ones fill the years before it existed and are spliced on in turn.
 export const CHAINS = {
@@ -60,3 +62,12 @@ export const fileFor = ticker => ticker.replace('=', '_').replace('^', '_') + '.
 export const APP_DIR = new URL('..', import.meta.url);
 export const RAW_DIR = new URL('data/raw/', APP_DIR);
 export const DATA_FILE = new URL('data/prices-weekly.json', APP_DIR);
+
+// Separate a market-data change from a verification heartbeat on the same date.
+export function marketDataHash(data) {
+  const assets=Object.keys(data.assets).sort().map(id=>{
+    const a=data.assets[id];
+    return [id,a.currency,a.first,a.actualFirst,a.asOf,a.lastClose,a.splices,a.o,a.h,a.l,a.c];
+  });
+  return createHash('sha256').update(JSON.stringify([data.asOf,data.start,data.dates,data.fxAsOf,data.fx,assets])).digest('hex');
+}

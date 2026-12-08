@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {marketDataHash} from './assets.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -77,7 +78,7 @@ for (const name of ['workspace-sync.js','investment-book.js','password-check.js'
 fs.writeFileSync(path.join(output,'.nojekyll'),'');
 const snapshotBytes=fs.readFileSync(path.join(app,'data/prices-weekly.json'));
 const snapshot=JSON.parse(snapshotBytes);
-fs.writeFileSync(path.join(output,'data-status.json'),JSON.stringify({asOf:snapshot.asOf,...snapshot.health,
+fs.writeFileSync(path.join(output,'data-status.json'),JSON.stringify({asOf:snapshot.asOf,...snapshot.health,marketDataSha256:marketDataHash(snapshot),
   dataSha256:createHash('sha256').update(snapshotBytes).digest('hex'),
   applicationSha256:appVersion,
   sourceCommit:process.env.PUBLISHED_SOURCE_COMMIT||process.env.GITHUB_SHA||null,

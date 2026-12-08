@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {backupPlan,matchesDeployment,shellMatches} from './site-freshness.mjs';
+import {backupPlan,matchesDeployment,shellMatches,localQuotePlan} from './site-freshness.mjs';
 
 const now=Date.parse('2026-11-18T02:13:00Z'),date='2026-11-17',checkedAt='2026-11-18T00:10:00Z';
 const snapshot={asOf:date,fxAsOf:{CNY:date,HKD:date},health:{checkedAt}};
@@ -35,4 +35,15 @@ test('a current session with an overdue verification has a heartbeat, while a mi
   const old='2026-11-16T12:00:00Z',repo={...snapshot,health:{checkedAt:old}};
   assert.equal(backupPlan(repo,{...live,checkedAt:old},{...options,heartbeat:true}),'update');
   assert.equal(backupPlan(repo,null,{...options,heartbeat:true}),'deploy');
+});
+
+test('late regional securities are reprobed independently of a fresh US headline or FX date',async()=>{
+  const s={asOf:'2026-12-07',assets:{HK:{currency:'HKD',ticker:'2800.HK',asOf:'2026-12-04'}}};
+  const calls=[];
+  assert.equal(await localQuotePlan(s,{get:async({source,from,to})=>{calls.push([source,from,to]);return {bars:[]};}}),'wait-local');
+  assert.deepEqual(calls.map(c=>c[0]),['Tencent Finance','Eastmoney']);
+  assert.equal(await localQuotePlan(s,{get:async()=>({bars:[{date:s.asOf}]})}),'update');
+  assert.equal(await localQuotePlan(s,{get:async()=>{throw Error('both unavailable');},log:()=>{}}),'update');
+  s.assets.HK.asOf=s.asOf;
+  assert.equal(await localQuotePlan(s,{get:async()=>assert.fail('already current')}),'current');
 });

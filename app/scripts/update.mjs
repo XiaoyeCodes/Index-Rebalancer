@@ -57,7 +57,8 @@ async function main() {
   console.log('2/3 生成周线数据并校验…');
   const spy=JSON.parse(fs.readFileSync(new URL('SPY.json',RAW_DIR),'utf8')).chart.result[0];
   const targetAsOf=targetClosingDate(spy,now);
-  const recovered=await recoverRecentQuotes({asOf:targetAsOf,previousAsOf:prev?.asOf,archive:automatic,manual,pending:replayed.pending,now});
+  const previousAssetDates=Object.fromEntries(Object.entries(prev?.assets||{}).map(([id,a])=>[id,a.asOf]));
+  const recovered=await recoverRecentQuotes({asOf:targetAsOf,previousAsOf:prev?.asOf,previousAssetDates,archive:automatic,manual,pending:replayed.pending,now});
   automatic=recovered.automatic;
   replayAutomaticArchive(automatic);
   evidence=mergeQuoteEvidence(manual,automatic);
@@ -78,7 +79,7 @@ async function main() {
     replayAutomaticArchive(automatic);
     evidence=mergeQuoteEvidence(manual,automatic);
     reconciled=reconcileHistory({evidence});
-    const checkedAgain=await recoverRecentQuotes({asOf:targetAsOf,previousAsOf:prev?.asOf,archive:automatic,manual,now});
+    const checkedAgain=await recoverRecentQuotes({asOf:targetAsOf,previousAsOf:prev?.asOf,previousAssetDates,archive:automatic,manual,now});
     automatic=checkedAgain.automatic;external=checkedAgain.verification;newResolutions+=checkedAgain.newRecords.length;
     replayAutomaticArchive(automatic);evidence=mergeQuoteEvidence(manual,automatic);reconciled=reconcileHistory({evidence});
     next=buildWeekly(RAW_DIR,{now});health=validateUpdate(next,prev,{now});

@@ -225,7 +225,7 @@ function archivedDecision(record,{raw,id,ticker,primary,secondary}) {
   return null;
 }
 
-export async function recoverRecentQuotes({asOf,previousAsOf,rawDir=RAW_DIR,archive={schemaVersion:1,records:[]},manual={records:[]},pending=[],request=requestJSON,now=Date.now(),retryDelays=[10000,30000],wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),log=console.warn,entries=Object.entries(CHAINS)}={}) {
+export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates={},rawDir=RAW_DIR,archive={schemaVersion:1,records:[]},manual={records:[]},pending=[],request=requestJSON,now=Date.now(),retryDelays=[10000,30000],wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),log=console.warn,entries=Object.entries(CHAINS)}={}) {
   const results=[],records=[],failures=[];let cursor=0;
   async function worker(){
     while(cursor<entries.length){
@@ -236,7 +236,8 @@ export async function recoverRecentQuotes({asOf,previousAsOf,rawDir=RAW_DIR,arch
         const recent=existing.filter(item=>quote.close[item.index]>0).slice(-3).map(item=>item.date);
         const invalid=existing.filter(item=>(Date.parse(asOf)-Date.parse(item.date))/864e5<=20&&!validBar(Object.fromEntries(PRICE_FIELDS.map(key=>[key,quote[key]?.[item.index]])))).map(item=>item.date);
         const sessions=[];
-        const from=[recent[0]||asOf,previousAsOf||asOf].sort()[0];
+        const lastPublished=previousAssetDates[id]||previousAsOf;
+        const from=[recent[0]||asOf,lastPublished||asOf].sort()[0];
         const inception=HISTORY_START[ticker]||(raw.meta.firstTradeDate?tradingDate(raw.meta.firstTradeDate,raw.meta.exchangeTimezoneName):null);
         for(let time=Date.parse(from)+864e5;time<=Date.parse(asOf);time+=864e5){
           const date=new Date(time).toISOString().slice(0,10);
@@ -294,8 +295,8 @@ export async function recoverRecentQuotes({asOf,previousAsOf,rawDir=RAW_DIR,arch
                 ...(decision.archived?{archivedResolution:true}:{}),
                 ...(decision.record?{resolution:decision.record.action,originalPrimary:primary?.value??null,originalSecondary:secondary?.value??null}:{}),...(firstError?{unavailableSource:firstSource}: {})});
             }
-            const current=observations.filter(item=>!pending.some(record=>record.id===id&&record.date===item.date)||recent.includes(item.date)||item.date===asOf);
-            const publishRows=current.filter((row,index)=>index>=current.length-3 || (previousAsOf && row.date>previousAsOf));
+            const current=observations.filter(item=>!pending.some(record=>record.id===id&&record.date===item.date)||recent.includes(item.date)||item.date===asOf||(lastPublished&&item.date>lastPublished));
+            const publishRows=current.filter((row,index)=>index>=current.length-3 || (lastPublished && row.date>lastPublished));
             if(!publishRows.length)throw Error('No independently verified current quotes');
             if(!isAsian(ticker)&&!current.some(item=>item.date===asOf))throw Error('Latest US close is unavailable');
             results.push({id,ticker,source:[...new Set(publishRows.map(item=>item.source))].join(' / '),url:publishRows.at(-1).url,attempts:attempt+1,tolerance:toleranceFor(id,ticker),observations:publishRows});

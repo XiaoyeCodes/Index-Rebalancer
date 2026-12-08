@@ -67,3 +67,13 @@ test('a late Friday close or overdue heartbeat still gets weekend retries and st
   assert.equal(state.outcome,'website-current');
   assert.equal(sent.length,2);
 });
+
+test('when only one regional security is late, the clock requests another probe after the US close is already current',async()=>{
+  const sent=[],io={readSite:async()=>({...live,assetDates:{SPY:date,BANK:'2026-11-17'}}),dispatch:async p=>sent.push(p)};
+  let s=await runMarketTick(null,at('12:13'),io);
+  s=await runMarketTick(s,at('13:43'),io);
+  assert.equal(s.outcome,'waiting-for-local-quote');
+  s=await runMarketTick(s,at('14:13'),io);
+  assert.equal(s.reason,'local-market-check');
+  assert.deepEqual(s.localPending,['BANK']);
+});

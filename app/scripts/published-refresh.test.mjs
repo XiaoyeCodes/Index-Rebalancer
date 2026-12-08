@@ -7,7 +7,7 @@ const code=src.slice(src.indexOf('let newerSnapshot'),src.indexOf('/* ----------
 const hash='a'.repeat(64),today='2026-12-07',old='2026-12-04';
 function page({edited=false,canResume=true,modal=false,route='#rebalance'}={}){
   const locations=[],text={closest:()=>({classList:{toggle(){}}})};
-  const api={D:{asOf:old,assets:{},health:{checkedAt:old+'T23:00Z'}},SNAPSHOT_SHA:'b'.repeat(64),
+  const api={D:{asOf:old,assets:{},health:{checkedAt:old+'T23:00Z'}},SNAPSHOT_SHA:'b'.repeat(64),MARKET_DATA_SHA:'c'.repeat(64),
     fetch:async()=>({ok:true,json:async()=>api.manifest}),window:{privateAccount:{pages:true,canResume}},
     location:{hash:route,href:'https://example.org/page?lang=zh'+route,replace:v=>locations.push(v)},
     document:{hidden:false,querySelector:()=>modal},URL,AbortSignal,$:()=>text,
@@ -27,4 +27,12 @@ test('drafts, dialogs, nonpersistent login and a cached older manifest never for
     const {check,locations,text}=page(options);await check();assert.deepEqual(locations,[]);assert.ok(text.textContent.includes(today));
   }
   const {api,check,locations}=page();api.manifest.asOf='2026-12-03';await check();assert.deepEqual(locations,[]);
+});
+
+test('same-date corrected prices refresh a read-only session, while a heartbeat only offers a refresh',async()=>{
+  for(const changed of [true,false]){
+    const {api,locations,check}=page();
+    api.manifest.asOf=old;api.manifest.marketDataSha256=(changed?'d':'c').repeat(64);
+    await check();assert.equal(locations.length,changed?1:0);
+  }
 });
