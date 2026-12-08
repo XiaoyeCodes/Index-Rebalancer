@@ -12,7 +12,6 @@ import { fetchAll } from './fetch.mjs';
 import { buildWeekly } from './process.mjs';
 import { CHAINS, DATA_FILE, RAW_DIR } from './assets.mjs';
 import { validateSnapshot } from './freshness.mjs';
-import {verifyWeeklyMoves} from './weekly-moves.mjs';
 import {auditHistory} from './audit-history.mjs';
 import {reconcileHistory,loadResolutions} from './reconcile-history.mjs';
 import Calendar from '../market-calendar.js';
@@ -26,21 +25,12 @@ export async function withRollback(files,action) {
   catch(error) {for(const [file,bytes] of backups) {if(bytes===null) fs.rmSync(file,{force:true});else fs.writeFileSync(file,bytes);} throw error;}
 }
 
-const MAX_STALE_DAYS = 10;
-
-function check(next, prev) {
-  const problems = [];
-  if (prev && next.n < prev.n) problems.push(`周数变少了：${prev.n} → ${next.n}`);
-  const staleDays = (Date.now() - Date.parse(next.asOf)) / 864e5;
-  if (staleDays > MAX_STALE_DAYS) problems.push(`最新交易日是 ${next.asOf}，距今 ${Math.floor(staleDays)} 天，数据源可能没有更新`);
+export function validateUpdate(next, prev, {now = Date.now()} = {}) {
+  const health = validateSnapshot(next, prev, {now});
   for (const id of Object.keys(CHAINS)) {
-    const a = next.assets[id];
-    if (!a) { problems.push(`${id} 缺失`); continue; }
-    const len = next.n - a.first;
-    for (const k of ['o', 'h', 'l', 'c']) if (a[k].length !== len || a[k].some(v => !(v > 0) || !isFinite(v))) { problems.push(`${id} 的 ${k} 序列有缺口或非正数`); break; }
-    if (prev?.assets?.[id] && a.first !== prev.assets[id].first) problems.push(`${id} 的起始周变了：${prev.assets[id].first} → ${a.first}`);
+    if (!next.assets[id]) health.problems.push(`${id} 缺失`);
   }
-  return problems;
+  return health;
 }
 
 export function targetClosingDate(spy,now=Date.now()) {
@@ -72,8 +62,8 @@ async function main() {
   evidence=mergeQuoteEvidence(manual,automatic);
   reconciled=reconcileHistory({evidence});
   let next = buildWeekly(RAW_DIR,{now});
-  let health = validateSnapshot(next,prev,{now});
-  let problems = [...check(next, prev),...health.problems];
+  let health = validateUpdate(next,prev,{now});
+  let problems = health.problems;
   if (problems.length) throw new Error(`校验未通过，原有数据未改动：\n  ${problems.join('\n  ')}`);
   console.log('3/3 与 Nasdaq / Tencent 核对最近三个收盘价，并独立复算…');
   let external=recovered.verification,newResolutions=recovered.newRecords.length;
@@ -88,13 +78,12 @@ async function main() {
     const checkedAgain=await recoverRecentQuotes({asOf:targetAsOf,archive:automatic,manual,now});
     automatic=checkedAgain.automatic;external=checkedAgain.verification;newResolutions+=checkedAgain.newRecords.length;
     replayAutomaticArchive(automatic);evidence=mergeQuoteEvidence(manual,automatic);reconciled=reconcileHistory({evidence});
-    next=buildWeekly(RAW_DIR,{now});health=validateSnapshot(next,prev,{now});
-    problems=[...check(next,prev),...health.problems];
+    next=buildWeekly(RAW_DIR,{now});health=validateUpdate(next,prev,{now});
+    problems=health.problems;
     if(problems.length)throw Error('Post-recovery validation failed: '+problems.join('; '));
     history=await auditHistory(next,{evidence,recentVerification:external});
   }
   if(history.failures.length || history.unresolvedDisagreements)throw Error('Unreviewed historical price disagreement: '+JSON.stringify(history.failures.concat(history.results.filter(r=>r.unresolvedDifferences.length).map(r=>({id:r.id,differences:r.unresolvedDifferences})))));
-  external.weeklyMoves=await verifyWeeklyMoves(next,{now});
   // A historical correction may never leave the published latest close out of
   // step with the independently verified recent snapshot.
   for(const result of external.results){

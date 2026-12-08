@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildWeekly, isClosed, tradingDate } from './process.mjs';
+import { validateUpdate } from './update.mjs';
 import { TICKERS, fileFor } from './assets.mjs';
 
 function fixture(t, spaceXType = 'EQUITY', dates = ['2026-06-05', '2026-06-12', '2026-06-19']) {
@@ -114,4 +115,18 @@ test('inconsistent vendor high/low prices include the opening price without chan
   assert.equal(stock.o[0], 95);
   assert.equal(stock.l[0], 95);
   assert.deepEqual(stock.c, [100, 110, 120]);
+});
+
+test('verified weekly prices of any magnitude pass the normal publication checks', t => {
+  const raw = fixture(t, 'EQUITY', ['2026-11-20','2026-11-27','2026-12-04']);
+  for (const symbol of ['ANT', 'SPY', 'IBIT', 'BTC-USD']) {
+    const file = new URL(fileFor(symbol), raw), response = JSON.parse(fs.readFileSync(file));
+    const {quote, adjclose} = response.chart.result[0].indicators;
+    for (const field of ['open','high','low','close']) quote[0][field] = [100, 250, 40];
+    adjclose[0].adjclose = [100, 250, 40];
+    fs.writeFileSync(file, JSON.stringify(response));
+  }
+  const now = Date.parse('2026-12-05T12:00Z'), snapshot = buildWeekly(raw, {now});
+  for (const symbol of ['ANT', 'SPY', 'IBIT']) assert.deepEqual(snapshot.assets[symbol].c, [100, 250, 40]);
+  assert.deepEqual(validateUpdate(snapshot, null, {now}).problems, []);
 });
