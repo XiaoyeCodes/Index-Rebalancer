@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
-import {tradingDate} from './process.mjs';
+import {tradingDate, splitFactor} from './process.mjs';
+export {splitFactor};
 import {STOCK_ISSUERS} from './assets.mjs';
 import {nasdaqHistoryURL,requestJSON,requestQuoteResponse} from './quote-http.mjs';
 import Calendar from '../market-calendar.js';
@@ -59,16 +60,6 @@ function cnbcClosingBar(body,ticker,date,raw,now) {
   const bar={date,open:number(quote.open),high:number(quote.high),low:number(quote.low),close:number(quote.last),
     sessionTime:stamp,quoteKind:'regular-session close'};
   return validBar(bar)?bar:null;
-}
-
-export function splitFactor(raw,date,through) {
-  return Object.values(raw.events?.splits||{}).filter(event=>{
-    const day=tradingDate(event.date,raw.meta.exchangeTimezoneName);
-    return day>date&&day<=through;
-  }).reduce((factor,event)=>{
-    if(!(event.numerator>0&&event.denominator>0))throw Error('Invalid reported split event');
-    return factor*event.denominator/event.numerator;
-  },1);
 }
 
 export function priceBasisThrough(raw,asOf,now=Date.now()) {

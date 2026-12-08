@@ -887,16 +887,35 @@ function commonHistoryStart(ids) {
   }));
 }
 function xirr(flows) {
-  if (!flows.length || !flows.every(([t, v]) => Number.isFinite(t) && Number.isFinite(v)) ||
-      !flows.some(([, v]) => v < 0) || !flows.some(([, v]) => v > 0) ||
-      Math.max(...flows.map(([t]) => t)) === Math.min(...flows.map(([t]) => t))) return null;
-  // Actual days / 365, matching the XIRR convention used by Excel.
-  const t0 = flows[0][0]; const f = r => flows.reduce((s, [t, v]) => s + v / Math.pow(1 + r, (t - t0) / 365 / 864e5), 0);
-  let lo = -0.999999, hi = 5, flo = f(lo), fhi = f(hi);
-  while (flo * fhi > 0 && hi < 1e6) { hi *= 2; fhi = f(hi); }
-  if (flo * fhi > 0) return null;
-  for (let k = 0; k < 200; k++) { const mid = (lo + hi) / 2, fm = f(mid); if (Math.abs(fm) < 1e-10) return mid; if (flo * fm < 0) { hi = mid; fhi = fm; } else { lo = mid; flo = fm; } }
-  return (lo + hi) / 2;
+  const daily = new Map();
+  for (const [time, amount] of flows) {
+    if (!Number.isFinite(time) || !Number.isFinite(amount)) return null;
+    daily.set(time, (daily.get(time) || 0) + amount);
+  }
+  const dates = [...daily].filter(([, amount]) => amount !== 0).sort(([a], [b]) => a - b);
+  if (dates.length < 2 || !dates.some(([, v]) => v < 0) || !dates.some(([, v]) => v > 0)) return null;
+  // With Actual/365, shifting the discount origin leaves the root unchanged
+  // and keeps discount factors at or below one, even for long histories.
+  const npv = z => {
+    const base = (z < 0 ? dates.at(-1) : dates[0])[0];
+    return dates.reduce((sum, [t, v]) => sum + v * Math.exp(-z * ((t - base) / (365 * 864e5))), 0);
+  };
+  if (npv(0) === 0) return 0;
+  // Beyond the lower endpoint expm1 rounds to -1, and above the upper
+  // endpoint an annual rate cannot be represented by a finite Number.
+  let lo = Math.log(Number.EPSILON / 4), hi = Math.log(Number.MAX_VALUE);
+  const left = Math.sign(npv(lo)), right = Math.sign(npv(hi));
+  if (!left) return Math.expm1(lo);
+  if (!right) return Math.expm1(hi);
+  if (left === right) return left !== Math.sign(dates.at(-1)[1]) ? -1 : null;
+  while (true) {
+    const mid = (lo + hi) / 2;
+    if (mid === lo || mid === hi) return Math.expm1(mid);
+    const side = Math.sign(npv(mid));
+    if (!side) return Math.expm1(mid);
+    if (side === left) lo = mid;
+    else hi = mid;
+  }
 }
 function modelBacktestConfig(state) {
   return { weights: { ...state.weights }, start: state.start, startWeek: state.startWeek,

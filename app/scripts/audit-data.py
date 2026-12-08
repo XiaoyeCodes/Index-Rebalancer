@@ -49,23 +49,32 @@ def drawdown(values, initial=0):
 
 
 def irr(flows):
-    # Solve in log(1+r) space, independently of the JavaScript rate-space solver.
-    if not flows or flows[0][0] == flows[-1][0]:
+    daily = {}
+    for day, amount in flows:
+        daily[day] = daily.get(day, 0) + amount
+    entries = sorted((day, amount) for day, amount in daily.items() if amount)
+    if len(entries) < 2 or not (any(v < 0 for _, v in entries) and any(v > 0 for _, v in entries)):
         return None
-    t0 = flows[0][0]
-    periods = [((d-t0).days/365, amount) for d,amount in flows]
     def npv(z):
-        return math.fsum(amount*math.exp(-z*t) for t,amount in periods)
-    lo, hi = -13.815510557964274, math.log(1000001)
-    if npv(lo)*npv(hi) > 0:
-        return None
-    for _ in range(160):
-        mid = (lo+hi)/2
-        if npv(mid) > 0:
+        origin = entries[-1 if z < 0 else 0][0]
+        return math.fsum(v * math.exp(-z * ((day-origin).days/365)) for day, v in entries)
+    if npv(0) == 0:
+        return 0
+    lo, hi = math.log(sys.float_info.epsilon/4), math.log(sys.float_info.max)
+    left, right = npv(lo), npv(hi)
+    if left == 0 or right == 0:
+        return math.expm1(lo if left == 0 else hi)
+    if (left > 0) == (right > 0):
+        return -1 if (left > 0) != (entries[-1][1] > 0) else None
+    while True:
+        mid = (lo + hi) / 2
+        value = npv(mid)
+        if mid in (lo, hi) or value == 0:
+            return math.expm1(mid)
+        if (value > 0) == (left > 0):
             lo = mid
         else:
             hi = mid
-    return math.expm1((lo+hi)/2)
 
 
 for symbol, asset in data["assets"].items():
@@ -174,7 +183,11 @@ for scenario in browser["scenarios"]:
             compare(result["years"][year][key],value,scenario["key"]+" annual "+year+key,"metric")
             yearly_checks+=1
     for key,value in reference.items():
-        compare(result[key],value,scenario["key"]+" "+key,"balance" if key in ["final","invested"] else "metric",1e-6 if key in ["final","invested"] else 1e-8)
+        tolerance = 1e-6 if key in ["final","invested"] else 1e-8
+        # Short-period annualization magnifies floating point rounding.
+        if key in ("xirr","twr") and value is not None:
+            tolerance = max(tolerance, abs(value) * 1e-12)
+        compare(result[key],value,scenario["key"]+" "+key,"balance" if key in ["final","invested"] else "metric",tolerance)
     for j,(balance,value) in enumerate(zip(balances,nav)):
         compare(result["val"][j][1],balance,scenario["key"]+" balance "+str(j),"balance",1e-6)
         compare(result["nav"][j]["c"],value,scenario["key"]+" NAV "+str(j),"nav")

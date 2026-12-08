@@ -29,33 +29,48 @@ export function isClosed(ts, meta, now = Date.now()) {
 // week key = Monday of the bar's local trading date (exchange time), in days since epoch
 const wk = (ts, off) => { const d = new Date((ts + off) * 1000); const dow = (d.getUTCDay() + 6) % 7; return Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - dow * DAY) / DAY); };
 
-// Explicit, auditable corrections for two known vendor defects. Large genuine
-// market moves are preserved; no general split-inference heuristic is applied.
-function cleanDaily(ts, q, a, ticker, zone) {
-  const corrections = [];
-  // Constrain known Yahoo defects to the affected securities. Do not infer stock
-  // splits from large real stock-market losses (e.g. AAPL in September 2000).
-  if (!['512800.SS','510880.SS'].includes(ticker)) return corrections;
-  const idx = []; for (let i = 0; i < ts.length; i++) if (q.close[i] > 0 && a[i] > 0) idx.push(i);
-  const kill = i => { q.close[i] = null; a[i] = null; };
-  for (let n = 1; n + 1 < idx.length; n++) {
-    const p = q.close[idx[n - 1]], c = q.close[idx[n]], nx = q.close[idx[n + 1]];
-    const day = tradingDate(ts[idx[n]],zone);
-    if (ticker === '510880.SS' && day === '2009-11-10' && Math.abs(c / p - 1) > 0.4 && Math.abs(nx / p - 1) < 0.1) {
-      kill(idx[n]); corrections.push({date:day,action:'exclude',reason:'isolated invalid Yahoo daily bar; no replacement price invented'});
+export function splitFactor(raw,date,through) {
+  return Object.values(raw.events?.splits||{}).filter(event=>{
+    const day=tradingDate(event.date,raw.meta.exchangeTimezoneName);
+    return day>date&&day<=through;
+  }).reduce((factor,event)=>{
+    if(!(event.numerator>0&&event.denominator>0))throw Error('Invalid reported split event');
+    return factor*event.denominator/event.numerator;
+  },1);
+}
+
+// Identified vendor prints on their documented share basis. Never infer a bad
+// print or split from the size of a return.
+function cleanDaily(raw, q, adjusted, ticker, zone) {
+  if (!['512800.SS','510880.SS'].includes(ticker) || !raw.timestamp.length) return [];
+  const isBank = ticker === '512800.SS';
+  const through = tradingDate(raw.timestamp.at(-1), zone);
+  const basis = splitFactor(raw, isBank ? '2025-07-07' : '2009-11-11', through);
+  const index = new Map(raw.timestamp.map((ts,i) => [tradingDate(ts,zone), i]));
+  // Yahoo's raw OHLC fields have single-precision storage.
+  const matches = (day, field, price) => Math.fround(q[field][index.get(day)]) === Math.fround(price * basis);
+  if (!isBank) {
+    const day = '2009-11-10';
+    if (matches('2009-11-09','close',2.707) && matches('2009-11-11','close',2.692) &&
+        matches(day,'open',1.13) && matches(day,'high',1.13) && matches(day,'low',1.118) && matches(day,'close',1.121)) {
+      q.close[index.get(day)] = adjusted[index.get(day)] = null;
+      return [{date:day,action:'exclude',reason:'isolated invalid Yahoo daily bar; no replacement price invented'}];
     }
-    if (ticker === '512800.SS' && day === '2025-07-04' && c / p > 1.8 && nx / p < 1.2) {
-      for (const f of ['open','high','low','close']) if(q[f][idx[n]] != null) q[f][idx[n]] *= .5;
-      a[idx[n]] *= .5;
-      corrections.push({date:day,action:'multiply 0.5',reason:'Yahoo inconsistent 1:2 share-split basis',source:'https://www.sse.com.cn/disclosure/fund/announcement/c/new/2025-07-07/512800_20250707_PJ9L.pdf'});
-    }
+    return [];
   }
-  const live = idx.filter(i => q.close[i] > 0);
-  for (let n = 1; n < live.length; n++) {
-    const r = q.close[live[n]] / q.close[live[n - 1]]; if (Math.abs(r - 1) < 0.4) continue;
-    if (ticker !== '512800.SS' || tradingDate(ts[live[n]],zone) !== '2025-06-30' || Math.abs(r * 2 - 1) >= .04) continue;
-    for (let m = 0; m < n; m++) { const i = live[m]; for (const f of ['open', 'high', 'low', 'close']) if (q[f][i] != null) q[f][i] *= .5; a[i] *= .5; }
-    corrections.push({before:'2025-06-30',action:'multiply 0.5',reason:'Yahoo partially applied the documented 1:2 split',source:'https://www.sse.com.cn/disclosure/fund/announcement/c/new/2025-07-07/512800_20250707_PJ9L.pdf'});
+  const source = 'https://www.sse.com.cn/disclosure/fund/announcement/c/new/2025-07-07/512800_20250707_PJ9L.pdf';
+  const halve = i => {
+    for (const field of ['open','high','low','close']) if (q[field][i] != null) q[field][i] *= .5;
+    if (adjusted[i] != null) adjusted[i] *= .5;
+  };
+  const corrections = [];
+  if (matches('2025-07-04','close',1.777) && matches('2025-07-07','close',.894)) {
+    halve(index.get('2025-07-04'));
+    corrections.push({date:'2025-07-04',action:'multiply 0.5',reason:'Yahoo inconsistent 1:2 share-split basis',source});
+  }
+  if (matches('2025-06-27','close',1.713) && matches('2025-06-30','close',.8555)) {
+    for (const [day,i] of index) if (day < '2025-06-30') halve(i);
+    corrections.push({before:'2025-06-30',action:'multiply 0.5',reason:'Yahoo partially applied the documented 1:2 split',source});
   }
   return corrections;
 }
@@ -70,7 +85,7 @@ function load(rawDir, ticker, {now = Date.now(), cutoff = '9999-12-31'} = {}) {
   if (issuer && (j.meta.symbol !== ticker || j.meta.instrumentType !== 'EQUITY' || !issuer.test(j.meta.longName || j.meta.shortName || ''))) {
     throw new Error(`${ticker}: stock issuer or security type mismatch`);
   }
-  const corrections = cleanDaily(j.timestamp, q, a, ticker, zone);
+  const corrections = cleanDaily(j, q, a, ticker, zone);
   const eligible = j.timestamp.map((ts,i)=>({ts,i,day:tradingDate(ts,zone)}))
     .filter(({ts,i,day})=>day<=cutoff&&isClosed(ts,j.meta,now)&&q.close[i]>0&&a[i]>0);
   const anchor = eligible.at(-1)?.i;

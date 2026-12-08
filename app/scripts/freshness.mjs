@@ -17,9 +17,9 @@ export function validateSnapshot(next,prev,{now=Date.now()}={}) {
   }
   for(const cur of ['CNY','HKD']) {
     if(next.fx[cur]?.length!==next.n||next.fx[cur].some(p=>!(p>0)||!Number.isFinite(p))) problems.push(`${cur}: invalid exchange-rate history`);
-    if(!next.fxAsOf?.[cur] || (Date.parse(next.asOf)-Date.parse(next.fxAsOf[cur]))/864e5>4) problems.push(`${cur}: stale FX close`);
-    const expectedFX=[next.asOf,Calendar.expectedFXDate(now)].sort()[0];
-    if(next.fxAsOf?.[cur]<expectedFX)problems.push(`${cur}: closing date ${next.fxAsOf[cur]}; expected ${expectedFX}`);
+    const date=next.fxAsOf?.[cur], expectedFX=[next.asOf,Calendar.expectedFXDate(now)].sort()[0];
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<expectedFX||date>next.asOf)
+      problems.push(`${cur}: closing date ${date}; expected ${expectedFX} through ${next.asOf}`);
   }
   return {expectedUSDate:expected,problems,warnings};
 }

@@ -83,6 +83,17 @@ test('XIRR agrees with the independently published Excel example on Actual/365',
   assert.equal(e.evaluate('xirr([[0, 100], [86400000, 101]])'), null);
 });
 
+test('XIRR handles rapid gains and losses and nets same-date cash flows', () => {
+  const e = engine({AAA:asset([100,100])});
+  for (const ratio of [1.5, .7, .4]) {
+    e.context.flows = [[0,-100], [week,-100], [week,100 + 100 * ratio]];
+    const actual = e.evaluate('xirr(flows)'), expected = ratio ** (365/7) - 1;
+    assert.ok(Number.isFinite(actual));
+    close(actual, expected, Math.max(Math.abs(expected),1)*1e-13);
+  }
+  assert.equal(e.evaluate('xirr([[0,-1],[0,1],[86400000,7]])'), null);
+});
+
 test('XIRR uses actual closing dates, including an incomplete final trading week',()=>{
   const e=engine({AAA:asset([100,100,110])});
   e.context.D.dates=['2000-01-07','2000-01-14','2000-01-19'];

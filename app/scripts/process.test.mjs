@@ -89,6 +89,27 @@ test('the documented bank-ETF split uses an exact factor and preserves genuine r
   assert.equal(a.corrections.length,2);
 });
 
+test('large real moves on dates of historic vendor defects are kept when the quoted prices differ', t => {
+  const raw = fixture(t);
+  for (const [ticker, days, closes] of [
+    ['510880.SS',['2009-11-09','2009-11-10','2009-11-11','2026-06-19'],[10,2,10,120]],
+    ['512800.SS',['2025-06-27','2025-06-30','2025-07-03','2025-07-04','2025-07-07'],[10,5,5,10,5]],
+  ]) {
+    const file = new URL(fileFor(ticker),raw), response = JSON.parse(fs.readFileSync(file));
+    const row = response.chart.result[0];
+    row.timestamp = days.map(day => Date.parse(day+'T01:30Z')/1000);
+    for (const field of ['open','high','low','close']) row.indicators.quote[0][field] = closes;
+    row.indicators.adjclose[0].adjclose = closes;
+    fs.writeFileSync(file,JSON.stringify(response));
+  }
+  const data = buildWeekly(raw);
+  const dividend = data.assets.SOEDIV;
+  assert.deepEqual(dividend.corrections, []);
+  assert.equal(dividend.l[0], 2);
+  assert.deepEqual(data.assets.BANK.corrections, []);
+  assert.deepEqual(data.assets.BANK.c.slice(0,3), [10,10,5]);
+});
+
 test('an ETF response under the SPCX ticker cannot be accepted as SpaceX stock', t => {
   assert.throws(() => buildWeekly(fixture(t, 'ETF')), /SPCX: stock issuer or security type mismatch/);
 });

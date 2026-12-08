@@ -27,6 +27,14 @@ test('a fresh headline cannot conceal a stale individual US asset or a malformed
   assert.ok(result.problems.some(s=>s.includes('VOO')));
   assert.ok(result.problems.some(s=>s.includes('CNY')));
 });
+test('the FX date must fall between the expected session and the snapshot cutoff', () => {
+  const data=JSON.parse(fs.readFileSync(new URL('../data/prices-weekly.json',import.meta.url)));
+  const now=Date.parse(data.asOf+'T23:59:00Z');
+  for(const date of [undefined,'not-a-date','2000-01-01','2100-01-01']){
+    data.fxAsOf.CNY=date;
+    assert.ok(validateSnapshot(data,null,{now}).problems.some(problem=>problem.includes('CNY')));
+  }
+});
 test('second-feed checking requires matching dates and refuses price disagreements',()=>{
   assert.equal(compareCloses([{date:'2026-11-11',close:759.8099976}],[{date:'2026-11-11',close:759.81}],.011).length,1);
   assert.throws(()=>compareCloses([{date:'2026-11-11',close:100}],[{date:'2026-11-10',close:100}],.011),/missing/);
