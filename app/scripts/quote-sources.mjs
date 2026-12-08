@@ -7,6 +7,10 @@ import Calendar from '../market-calendar.js';
 export const PRICE_FIELDS=['open','high','low','close'];
 export const isAsian=ticker=>/\.(SS|SZ|HK)$/.test(ticker);
 export const currencyFor=ticker=>ticker.endsWith('.HK')?'HKD':isAsian(ticker)?'CNY':'USD';
+export function sohuCode(ticker) {
+  if(!/^\d{6}\.(SS|SZ)$/.test(ticker))return null;
+  return (ticker==='000001.SS'?'zs_':'cn_')+ticker.slice(0,6);
+}
 export const toleranceFor=(id,ticker)=>id==='SSE'?.006:isAsian(ticker)?.00051:.011;
 export const normalizeSymbol=value=>String(value||'').toUpperCase().replaceAll('-','.').replaceAll('/','.');
 export const validBar=bar=>bar&&PRICE_FIELDS.every(key=>Number.isFinite(bar[key])&&bar[key]>0)&&bar.high>=Math.max(bar.open,bar.close)&&bar.low<=Math.min(bar.open,bar.close);
@@ -93,6 +97,7 @@ export async function fetchBars({id,ticker,raw,source,from,to,through,request=re
   if(source==='Nasdaq'){
     url=nasdaqHistoryURL(ticker,from,to);
   }else if(source==='Tencent Finance')url=`https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=${codes.tencent},day,${from},${to},640`;
+  else if(source==='Sohu'&&sohuCode(ticker))url=`https://q.stock.sohu.com/hisHq?code=${sohuCode(ticker)}&start=${from.replaceAll('-','')}&end=${to.replaceAll('-','')}&stat=0&order=A&period=d&rt=json`;
   else if(source==='CNBC'&&currency==='USD')url=`https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=${encodeURIComponent(ticker.replace('-','.'))}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json`;
   else if(source==='Eastmoney'&&codes.eastmoney)url=`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${codes.eastmoney}&klt=101&fqt=0&beg=${from.replaceAll('-','')}&end=${to.replaceAll('-','')}&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56`;
   else throw Error(`Unsupported quote source ${source} for ${ticker}`);
@@ -113,6 +118,10 @@ export async function fetchBars({id,ticker,raw,source,from,to,through,request=re
       const regular=tencentClosingBar(quote,to,raw,now);
       if(regular)rows.push(regular);
     }
+  }else if(source==='Sohu'){
+    const item=body?.[0];
+    if(!Array.isArray(body)||body.length!==1||item?.status!==0||item.code!==sohuCode(ticker)||!Array.isArray(item.hq))throw Error(id+': Sohu security or history mismatch');
+    rows=item.hq.map(row=>({date:row[0],open:number(row[1]),close:number(row[2]),low:number(row[5]),high:number(row[6])}));
   }else if(source==='CNBC'){
     const regular=cnbcClosingBar(body,ticker,to,raw,now);
     rows=regular?[regular]:[];

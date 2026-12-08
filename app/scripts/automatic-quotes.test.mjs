@@ -249,6 +249,23 @@ test('an archive cannot relabel a quote URL for another security or count one pr
   }
 });
 
+test('mainland funds recover missing bars during an Eastmoney outage using Tencent and verified Sohu history',async t=>{
+  const f=fixture(t);
+  flat(f,null);
+  const primary=network(f,{eastmoney:()=>Error('TLS unavailable')});
+  const sohu={status:0,code:'cn_561580',hq:dates.map(date=>[date,'100','100','','','99','101'])};
+  const net={request:(url,opts)=>url.startsWith('https://q.stock.sohu.com/')?[sohu]:primary.request(url,opts)};
+  const result=await run(f,net);
+  const record=result.newRecords[0];
+  assert.equal(record.action,'fill-primary');
+  assert.deepEqual(record.sources.filter(s=>s.value===100).map(s=>s.name),['Tencent Finance','Sohu']);
+  assert.equal(validateAutomaticArchive(result.automatic).records.length,1);
+  sohu.code='zs_000001';
+  await assert.rejects(run(f,net),/Sohu security or history mismatch/);
+  sohu.code='cn_561580';sohu.hq.at(-1)[6]='102';
+  await assert.rejects(run(f,net),/disagree|ambiguous/);
+});
+
 test('manual review dates cannot be silently superseded by an automatic record',async t=>{
   const f=fixture(t);flat(f,101);const result=await run(f,network(f));
   assert.throws(()=>mergeQuoteEvidence({records:[result.newRecords[0]]},result.automatic),/overlaps/);

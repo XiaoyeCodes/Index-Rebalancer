@@ -3,10 +3,10 @@ import {CHAINS,RAW_DIR,fileFor} from './assets.mjs';
 import {tradingDate,isClosed} from './process.mjs';
 import {reconcileRaw,resolutionScale} from './reconcile-history.mjs';
 import {eastmoneyHistoryMirror,requestJSON} from './quote-http.mjs';
-import {PRICE_FIELDS,isAsian,currencyFor,toleranceFor,validBar,samePrice,sameBar,fetchBars,sourceObservation,primaryObservation,normalizeSymbol,priceBasisThrough} from './quote-sources.mjs';
+import {PRICE_FIELDS,isAsian,currencyFor,sohuCode,toleranceFor,validBar,samePrice,sameBar,fetchBars,sourceObservation,primaryObservation,normalizeSymbol,priceBasisThrough} from './quote-sources.mjs';
 
 export const AUTOMATIC_FILE=new URL('../data/automatic-quote-resolutions.json',import.meta.url);
-const sourceHosts={'Yahoo Finance':'query1.finance.yahoo.com','Nasdaq':'api.nasdaq.com','Tencent Finance':'web.ifzq.gtimg.cn','Eastmoney':'push2his.eastmoney.com','CNBC':'quote.cnbc.com'};
+const sourceHosts={'Yahoo Finance':'query1.finance.yahoo.com','Nasdaq':'api.nasdaq.com','Tencent Finance':'web.ifzq.gtimg.cn','Eastmoney':'push2his.eastmoney.com','CNBC':'quote.cnbc.com','Sohu':'q.stock.sohu.com'};
 const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=Math.max(1e-5,Math.abs(b)*1e-7);
 function sourceMatches(source,record) {
   const ticker=CHAINS[record.id].at(-1),url=new URL(source.url);
@@ -14,6 +14,7 @@ function sourceMatches(source,record) {
   if(source.name==='Yahoo Finance')identity=decodeURIComponent(url.pathname.split('/').at(-1))===ticker;
   if(source.name==='Nasdaq')identity=normalizeSymbol(decodeURIComponent(url.pathname.split('/')[3]))===normalizeSymbol(ticker);
   if(source.name==='CNBC')identity=!isAsian(ticker)&&url.pathname==='/quote-html-webservice/restQuote/symbolType/symbol'&&url.searchParams.get('symbols')===ticker.replace('-','.');
+  if(source.name==='Sohu')identity=!!sohuCode(ticker)&&url.pathname==='/hisHq'&&url.searchParams.get('code')===sohuCode(ticker)&&url.searchParams.get('period')==='d';
   if(source.name==='Tencent Finance'){
     const code=url.searchParams.get('param')?.split(',')[0];
     const expected=ticker.endsWith('.HK')?'hk'+ticker.split('.')[0].padStart(5,'0'):(ticker.endsWith('.SZ')?'sz':'sh')+ticker.split('.')[0];
@@ -214,7 +215,7 @@ export async function recoverRecentQuotes({asOf,rawDir=RAW_DIR,archive={schemaVe
         const firstSource=isAsian(ticker)?'Tencent Finance':'Nasdaq',thirdSource=isAsian(ticker)?'Eastmoney':'Tencent Finance';
         let lastError;
         for(let attempt=0;attempt<=retryDelays.length;attempt++){
-          let first,third,firstError,thirdError;
+          let first,third,firstError,thirdError,backupFeed;
           try{first=await fetchBars({id,ticker,raw,source:firstSource,from:dates[0],to:asOf,request,now,attempt});}catch(error){firstError=error;}
           const observations=[],proposed=[];
           try{
@@ -231,21 +232,26 @@ export async function recoverRecentQuotes({asOf,rawDir=RAW_DIR,archive={schemaVe
                 catch(error){thirdError=error;}
               }
               let last=third?sourceObservation(third,date):null;
-              if(needsThird&&thirdError&&(isAsian(ticker)||date!==asOf))throw thirdError;
+              if(isAsian(ticker)&&!primary?.value&&first&&third&&!secondary&&!last&&!pendingDate)continue;
+              const backupSource=sohuCode(ticker)?'Sohu':!isAsian(ticker)&&date===asOf?'CNBC':null;
+              if(needsThird&&thirdError&&!backupSource)throw thirdError;
               if(!known&&!pendingDate&&last)known=archivedDecision(manualRecord||previous,{raw,id,ticker,primary,secondary:last});
               // Only replace a missing independent vote. A disagreement among
               // three available providers still goes through the normal rules.
-              const verifiedByTencent=last&&validBar(primary?.bar)&&samePrice(primary.value,last.value,toleranceFor(id,ticker));
-              const missingVote=!last||(!secondary&&!verifiedByTencent);
-              if(needsThird&&!known&&!isAsian(ticker)&&date===asOf&&missingVote){
-                const feed=await fetchBars({id,ticker,raw,source:'CNBC',from:date,to:date,request,now,attempt});
-                const backup=sourceObservation(feed,date);
+              const verifiesPrimary=last&&validBar(primary?.bar)&&samePrice(primary.value,last.value,toleranceFor(id,ticker));
+              const missingVote=!last||(!secondary&&!verifiesPrimary);
+              if(needsThird&&!known&&backupSource&&missingVote){
+                backupFeed??=await fetchBars({id,ticker,raw,source:backupSource,from:dates[0],to:asOf,request,now,attempt});
+                const backup=sourceObservation(backupFeed,date);
                 if(backup){
                   secondary=secondary||last;last=backup;
                   if(!pendingDate)known=archivedDecision(manualRecord||previous,{raw,id,ticker,primary,secondary:backup});
                 }
+                // Two reachable Asian histories can both omit a local holiday,
+                // even while a separate provider is offline.
+                if(!backup&&isAsian(ticker)&&!primary?.value&&!secondary&&!last&&(first||third)&&!pendingDate)continue;
+                if(!backup&&(thirdError||firstError))throw thirdError||firstError;
               }
-              if(isAsian(ticker)&&!primary?.value&&!secondary&&!last&&!pending.some(record=>record.id===id&&record.date===date))continue; // Local holiday: no bar is fabricated.
               const decision=known||chooseQuote({id,ticker,date,primary,secondary,third:last,basisThrough:priceBasisThrough(raw,asOf,now),now,previous});
               if(manualRecord&&decision.record)throw Error(`${id} ${date}: a manually reviewed value changed; human review is required`);
               if(decision.record)proposed.push(decision.record);

@@ -12,6 +12,7 @@ import { fetchAll } from './fetch.mjs';
 import { buildWeekly } from './process.mjs';
 import { CHAINS, DATA_FILE, RAW_DIR } from './assets.mjs';
 import { validateSnapshot } from './freshness.mjs';
+import {verifyWeeklyMoves} from './weekly-moves.mjs';
 import {auditHistory} from './audit-history.mjs';
 import {reconcileHistory,loadResolutions} from './reconcile-history.mjs';
 import Calendar from '../market-calendar.js';
@@ -37,12 +38,6 @@ function check(next, prev) {
     if (!a) { problems.push(`${id} 缺失`); continue; }
     const len = next.n - a.first;
     for (const k of ['o', 'h', 'l', 'c']) if (a[k].length !== len || a[k].some(v => !(v > 0) || !isFinite(v))) { problems.push(`${id} 的 ${k} 序列有缺口或非正数`); break; }
-    // a single-week move beyond these bounds almost always means a bad print or a botched split adjustment
-    const limit = id === 'IBIT' ? 0.6 : ['CHINEXT', 'HSTECH'].includes(id) ? 0.45 : 0.35;
-    for (let j = Math.max(1, a.c.length - 8); j < a.c.length; j++) {
-      const r = a.c[j] / a.c[j - 1] - 1;
-      if (Math.abs(r) > limit) { problems.push(`${id} 最近一周涨跌 ${(r * 100).toFixed(0)}%，超过 ${limit * 100}% 的合理范围`); break; }
-    }
     if (prev?.assets?.[id] && a.first !== prev.assets[id].first) problems.push(`${id} 的起始周变了：${prev.assets[id].first} → ${a.first}`);
   }
   return problems;
@@ -99,6 +94,7 @@ async function main() {
     history=await auditHistory(next,{evidence,recentVerification:external});
   }
   if(history.failures.length || history.unresolvedDisagreements)throw Error('Unreviewed historical price disagreement: '+JSON.stringify(history.failures.concat(history.results.filter(r=>r.unresolvedDifferences.length).map(r=>({id:r.id,differences:r.unresolvedDifferences})))));
+  external.weeklyMoves=await verifyWeeklyMoves(next,{now});
   // A historical correction may never leave the published latest close out of
   // step with the independently verified recent snapshot.
   for(const result of external.results){
