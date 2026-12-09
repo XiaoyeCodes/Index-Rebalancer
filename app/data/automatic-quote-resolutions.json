@@ -2112,6 +2112,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "AAPL",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 354.05,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 350.6300048828125,
+        "high": 354.70001220703125,
+        "low": 348.1600036621094,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 350.63,
+        "high": 354.7,
+        "low": 348.16,
+        "close": 354.05
+      },
+      "acceptedClose": 354.05,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?period1=946684800&period2=1796864640&interval=1d&events=div%2Csplit",
+          "ticker": "AAPL",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 350.6300048828125,
+            "high": 354.70001220703125,
+            "low": 348.1600036621094,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 350.6300048828125,
+            "high": 354.70001220703125,
+            "low": 348.1600036621094,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "254d7452f32e2e21fa8ec7bdac34b7e3d6badc87082ee4f17dd748479841b237"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usAAPL.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-AAPL-0",
+          "ticker": "AAPL",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 354.05,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 350.63,
+            "high": 354.7,
+            "low": 348.16,
+            "close": 354.05
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "8c5066f21f3eb5e1dc864298b8eb6f2e6da5e62f3b499a313bdade078b8b4779"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=AAPL&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-AAPL-0",
+          "ticker": "AAPL",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 354.05,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:00:00.000-0500",
+          "bar": {
+            "open": 350.63,
+            "high": 354.7,
+            "low": 348.16,
+            "close": 354.05
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "2962dfd51b6ed9264c763484d18f9ead5921b65abee755faecb7b0a9e2e753db"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "AMZN",
       "date": "2026-11-17",
       "currency": "USD",
@@ -2814,6 +2902,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "AMZN",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 259.43,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 256.7850036621094,
+        "high": 261.55999755859375,
+        "low": 255.66000366210938,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 256.85,
+        "high": 261.56,
+        "low": 255.66,
+        "close": 259.43
+      },
+      "acceptedClose": 259.43,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMZN?period1=946684800&period2=1796864640&interval=1d&events=div%2Csplit",
+          "ticker": "AMZN",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 256.7850036621094,
+            "high": 261.55999755859375,
+            "low": 255.66000366210938,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 256.7850036621094,
+            "high": 261.55999755859375,
+            "low": 255.66000366210938,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "055ba2d0a049fa5098bc7764c68b9eb6a54cbc90ba1180282600bda03aebb768"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usAMZN.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-AMZN-0",
+          "ticker": "AMZN",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 259.43,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 256.85,
+            "high": 261.56,
+            "low": 255.66,
+            "close": 259.43
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "290aa7cc44ef28c873fc26b182ae5cfe1f8ff31f204ea0d09de71fbf682a10de"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=AMZN&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-AMZN-0",
+          "ticker": "AMZN",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 259.43,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:00:00.000-0500",
+          "bar": {
+            "open": 256.85,
+            "high": 261.56,
+            "low": 255.66,
+            "close": 259.43
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "663de01d665aeb1804511534772cdb520fe9943bcfd4e53895fe6d321c82b450"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "ANT",
       "date": "2026-12-03",
       "currency": "USD",
@@ -2894,6 +3070,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T02:00:34.798Z",
           "sha256": "74f77215b9bfa95f3a6f0628923d9227688a9d7b06ff0e375ba5c9c092274cb6"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "ANT",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 116.8,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 114.59500122070312,
+        "high": 120.23999786376953,
+        "low": 110.4800033569336,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 114.6,
+        "high": 120.24,
+        "low": 110.48,
+        "close": 116.8
+      },
+      "acceptedClose": 116.8,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/ANT?period1=946684800&period2=1796864640&interval=1d&events=div%2Csplit",
+          "ticker": "ANT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 114.59500122070312,
+            "high": 120.23999786376953,
+            "low": 110.4800033569336,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 114.59500122070312,
+            "high": 120.23999786376953,
+            "low": 110.4800033569336,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "fdec62330f630b79dd43e75329c7f5aa558b656662cacbb98c2c9b6f9206c3ae"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usANT.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-ANT-0",
+          "ticker": "ANT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 116.8,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 114.6,
+            "high": 120.24,
+            "low": 110.48,
+            "close": 116.8
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "820d8ff4f1336dd35528f71eba1273731d5482ad015b36d471c32fc10149ccef"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=ANT&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-ANT-0",
+          "ticker": "ANT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 116.8,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:00:00.000-0500",
+          "bar": {
+            "open": 114.6,
+            "high": 120.24,
+            "low": 110.48,
+            "close": 116.8
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "3bade34c575c0d5039cdac89149b5bc34fa0dfc937adb454257e1b45cc3e0950"
         }
       ],
       "automatic": true,
@@ -3596,6 +3860,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T01:34:42.990Z",
           "sha256": "434339641e1e402bbf21a5620c162d476fedeb9f75ee1851554794b71c90505e"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "AXP",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 309.88,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 308.80999755859375,
+        "high": 311.2099914550781,
+        "low": 302.4049987792969,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 308.81,
+        "high": 311.21,
+        "low": 302.41,
+        "close": 309.88
+      },
+      "acceptedClose": 309.88,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/AXP?period1=946684800&period2=1796864640&interval=1d&events=div%2Csplit",
+          "ticker": "AXP",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 308.80999755859375,
+            "high": 311.2099914550781,
+            "low": 302.4049987792969,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 308.80999755859375,
+            "high": 311.2099914550781,
+            "low": 302.4049987792969,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "4c225f246be28032d2f792fe54d7dcb7c6839144c1a1a2b1af93ba8276d27def"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usAXP.N%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-AXP-0",
+          "ticker": "AXP",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 309.88,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:05:12",
+          "bar": {
+            "open": 308.81,
+            "high": 311.21,
+            "low": 302.41,
+            "close": 309.88
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "10875eacf4bc06d5891e4c85c08c7337eea5700bf77ec2caaf067a07286a9b47"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=AXP&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-AXP-0",
+          "ticker": "AXP",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 309.88,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 308.81,
+            "high": 311.21,
+            "low": 302.41,
+            "close": 309.88
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "0c16660c4da68e2aeedd082368cf90e1e5508c24c3908f83e498003ec287e00d"
         }
       ],
       "automatic": true,
@@ -5712,6 +6064,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "BND",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 70.88,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 71.05999755859375,
+        "high": 71.08000183105469,
+        "low": 70.87999725341797,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 71.06,
+        "high": 71.08,
+        "low": 70.88,
+        "close": 70.88
+      },
+      "acceptedClose": 70.88,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/BND?period1=946684800&period2=1796864639&interval=1d&events=div%2Csplit",
+          "ticker": "BND",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 71.05999755859375,
+            "high": 71.08000183105469,
+            "low": 70.87999725341797,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 71.05999755859375,
+            "high": 71.08000183105469,
+            "low": 70.87999725341797,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "606a1fc65284e768d6766fcccb29578dff02bd5b9f2bd106bdc3b59c99bd0689"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usBND.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-BND-0",
+          "ticker": "BND",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 70.88,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 71.06,
+            "high": 71.08,
+            "low": 70.88,
+            "close": 70.88
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "38965a8fb0604373dd5ff363f5f153796f11b3b7af71fc3f0c20df1d0b387f21"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=BND&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-BND-0",
+          "ticker": "BND",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 70.88,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:15:00.000-0500",
+          "bar": {
+            "open": 71.06,
+            "high": 71.08,
+            "low": 70.88,
+            "close": 70.88
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "fde9f07e7ae0d0c398e77300215f81747d35e39354cc82a20a129ba5516c0c71"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "BRK-B",
       "date": "2026-11-17",
       "currency": "USD",
@@ -6408,6 +6848,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T01:34:42.990Z",
           "sha256": "5dcc22e55d5753157630d5d760795a39442e3aebb721f0da8b0365206fb1a68b"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "BRK-B",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 577.37,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 576.5,
+        "high": 578.5,
+        "low": 573.8001098632812,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 576.5,
+        "high": 578.5,
+        "low": 573.8,
+        "close": 577.37
+      },
+      "acceptedClose": 577.37,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/BRK-B?period1=946684800&period2=1796864640&interval=1d&events=div%2Csplit",
+          "ticker": "BRK-B",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 576.5,
+            "high": 578.5,
+            "low": 573.8001098632812,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 576.5,
+            "high": 578.5,
+            "low": 573.8001098632812,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "abbfd8647083531bfe191b84ebe3f8780e9fc469544115d2f00eb979a56a8956"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usBRK.B.N%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-BRK-B-0",
+          "ticker": "BRK-B",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 577.37,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:05:12",
+          "bar": {
+            "open": 576.5,
+            "high": 578.5,
+            "low": 573.8,
+            "close": 577.37
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "50fe1a9213ee8ee67e3c4b0062e6ce5d705600bd0315fafc5c3e0b1cc9299bc9"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=BRK.B&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-BRK-B-0",
+          "ticker": "BRK-B",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 577.37,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 576.5,
+            "high": 578.5,
+            "low": 573.8,
+            "close": 577.37
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "1be0286305fb6aee9d0db8dcdf22bc63c1acbe61b57a414b4972da21111795a0"
         }
       ],
       "automatic": true,
@@ -8524,6 +9052,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "GLD",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 344.61,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 346.635009765625,
+        "high": 348.17999267578125,
+        "low": 344.3550109863281,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 346.64,
+        "high": 348.19,
+        "low": 344.36,
+        "close": 344.61
+      },
+      "acceptedClose": 344.61,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/GLD?period1=946684800&period2=1796864639&interval=1d&events=div%2Csplit",
+          "ticker": "GLD",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 346.635009765625,
+            "high": 348.17999267578125,
+            "low": 344.3550109863281,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 346.635009765625,
+            "high": 348.17999267578125,
+            "low": 344.3550109863281,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "46f97fbf078bc3f9cd886134bea51c8205b4124111c756fc3ace5e7a5ce0e60d"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usGLD.AM%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-GLD-0",
+          "ticker": "GLD",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 344.61,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 346.64,
+            "high": 348.19,
+            "low": 344.36,
+            "close": 344.61
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "99eb51789645fa5683b5fefd1c17c32c7727fc2a2b3910bf6a246672819bf00d"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=GLD&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-GLD-0",
+          "ticker": "GLD",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 344.61,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 346.64,
+            "high": 348.19,
+            "low": 344.36,
+            "close": 344.61
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "1023f62fa81b16594b2f9af42445717d122ce0abdb000eb373f9c92ad890f819"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "GLDM",
       "date": "2026-11-17",
       "currency": "USD",
@@ -9314,6 +9930,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "GLDM",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 74.41,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 74.81999969482422,
+        "high": 75.1500015258789,
+        "low": 74.33499908447266,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 74.82,
+        "high": 75.15,
+        "low": 74.34,
+        "close": 74.41
+      },
+      "acceptedClose": 74.41,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/GLDM?period1=946684800&period2=1796864639&interval=1d&events=div%2Csplit",
+          "ticker": "GLDM",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 74.81999969482422,
+            "high": 75.1500015258789,
+            "low": 74.33499908447266,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 74.81999969482422,
+            "high": 75.1500015258789,
+            "low": 74.33499908447266,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "dc9ae86ae663e88108be98911341d526725cfa6c48369a67cb746c84d7f110cd"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usGLDM.AM%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-GLDM-0",
+          "ticker": "GLDM",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 74.41,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 74.82,
+            "high": 75.15,
+            "low": 74.34,
+            "close": 74.41
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "d1d8b7f78f1bfdede91bd1bad55977ed94bb7c71ec8508cef487a79641993126"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=GLDM&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-GLDM-0",
+          "ticker": "GLDM",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 74.41,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 74.82,
+            "high": 75.15,
+            "low": 74.34,
+            "close": 74.41
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "fb2e7e1706311e58a5be137722d2e4adeed0f31e9baeefd6386a3f44066b8622"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "GOOG",
       "date": "2026-11-17",
       "currency": "USD",
@@ -10010,6 +10714,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T01:34:42.990Z",
           "sha256": "75970fd6a7c42f16be5e0cc7e472e1d0ad8f7a2c0691dc4f50a13a55c6210aaa"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "GOOG",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 280.06,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 286.0199890136719,
+        "high": 286.29998779296875,
+        "low": 279.8399963378906,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 286.39,
+        "high": 286.39,
+        "low": 279.84,
+        "close": 280.06
+      },
+      "acceptedClose": 280.06,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOG?period1=946684800&period2=1796864640&interval=1d&events=div%2Csplit",
+          "ticker": "GOOG",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 286.0199890136719,
+            "high": 286.29998779296875,
+            "low": 279.8399963378906,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 286.0199890136719,
+            "high": 286.29998779296875,
+            "low": 279.8399963378906,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "55a154328bb6b81edba8b02b482a4189eb699b2b89d8637084f74be59a18a8cf"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usGOOG.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-GOOG-0",
+          "ticker": "GOOG",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 280.06,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 286.39,
+            "high": 286.39,
+            "low": 279.84,
+            "close": 280.06
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "1ae6c733767ee6188f041c60643beb9f7c7fdefecf5178c6dc9c930848373a61"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=GOOG&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-GOOG-0",
+          "ticker": "GOOG",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 280.06,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:15:00.000-0500",
+          "bar": {
+            "open": 286.39,
+            "high": 286.39,
+            "low": 279.84,
+            "close": 280.06
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "1dc2e791e9b181e544511002d83a45513662724ab0a811082b45328510078e39"
         }
       ],
       "automatic": true,
@@ -13534,6 +14326,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "IBIT",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 26.85,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 26.889999389648438,
+        "high": 27.079999923706055,
+        "low": 26.11009979248047,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 26.89,
+        "high": 27.09,
+        "low": 26.11,
+        "close": 26.85
+      },
+      "acceptedClose": 26.85,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/IBIT?period1=946684800&period2=1796864638&interval=1d&events=div%2Csplit",
+          "ticker": "IBIT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 26.889999389648438,
+            "high": 27.079999923706055,
+            "low": 26.11009979248047,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 26.889999389648438,
+            "high": 27.079999923706055,
+            "low": 26.11009979248047,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "043de6b074c6757238af5553f8102e77d226936c9983e4bbd1d4ef17361c819f"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usIBIT.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-IBIT-0",
+          "ticker": "IBIT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 26.85,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 26.89,
+            "high": 27.09,
+            "low": 26.11,
+            "close": 26.85
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "7920586da79aae77cfac1cd1cd8a6bea0e7542c03301a6530e1bac3eefa62d1d"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=IBIT&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-IBIT-0",
+          "ticker": "IBIT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 26.85,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:15:00.000-0500",
+          "bar": {
+            "open": 26.89,
+            "high": 27.09,
+            "low": 26.11,
+            "close": 26.85
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "de5adeb80401b003e8dffcc24377854056a143eb584a26046e159edc994a1bad"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "MSFT",
       "date": "2026-11-17",
       "currency": "USD",
@@ -14230,6 +15110,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T01:34:42.990Z",
           "sha256": "286a60eb3df0bf3b9cf92b6c309b665dfc8eee8526dd3b227541b14511917230"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "MSFT",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 476.88,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 462.17999267578125,
+        "high": 477.8299865722656,
+        "low": 460.69000244140625,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 461.89,
+        "high": 477.83,
+        "low": 460.69,
+        "close": 476.88
+      },
+      "acceptedClose": 476.88,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=946684800&period2=1796864640&interval=1d&events=div%2Csplit",
+          "ticker": "MSFT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 462.17999267578125,
+            "high": 477.8299865722656,
+            "low": 460.69000244140625,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 462.17999267578125,
+            "high": 477.8299865722656,
+            "low": 460.69000244140625,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "c5dc1fd3883182bf969ca9bff3ea63dc34153fcc88b140621b6a234118e3f7e1"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usMSFT.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-MSFT-0",
+          "ticker": "MSFT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 476.88,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 461.89,
+            "high": 477.83,
+            "low": 460.69,
+            "close": 476.88
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "12fec54580cc20d944d863ae0d51bb9eecad6034c4575da2d55dc26ecdf23fc3"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=MSFT&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-MSFT-0",
+          "ticker": "MSFT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 476.88,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:00:00.000-0500",
+          "bar": {
+            "open": 461.89,
+            "high": 477.83,
+            "low": 460.69,
+            "close": 476.88
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "14f917f5d6bced8e708326c2a5422ecb4fc6b82917239daf377efa927748ce4b"
         }
       ],
       "automatic": true,
@@ -14938,6 +15906,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "NVDA",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 129.86,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 130.69000244140625,
+        "high": 132.92999267578125,
+        "low": 128.75,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 130.77,
+        "high": 132.93,
+        "low": 128.75,
+        "close": 129.86
+      },
+      "acceptedClose": 129.86,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?period1=946684800&period2=1796864640&interval=1d&events=div%2Csplit",
+          "ticker": "NVDA",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 130.69000244140625,
+            "high": 132.92999267578125,
+            "low": 128.75,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 130.69000244140625,
+            "high": 132.92999267578125,
+            "low": 128.75,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "86eb09ea82d3b3bbece1adaca4ce059212f0746cee6163dea5bf1780f92285ab"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usNVDA.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-NVDA-0",
+          "ticker": "NVDA",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 129.86,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 130.77,
+            "high": 132.93,
+            "low": 128.75,
+            "close": 129.86
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "2386c4f0fbb29386b143d636fbb7fd0bb98c8c9cf075ef35ec74d44ef4f6df49"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=NVDA&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-NVDA-0",
+          "ticker": "NVDA",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 129.86,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:15:00.000-0500",
+          "bar": {
+            "open": 130.77,
+            "high": 132.93,
+            "low": 128.75,
+            "close": 129.86
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "05fbd76c76206b0f395befe51b7ae48b205ac380c87dd254f1399998acadf961"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "QQQM",
       "date": "2026-11-17",
       "currency": "USD",
@@ -15634,6 +16690,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T01:34:42.990Z",
           "sha256": "009b2a34016c03fde601a4ac88b9567d23a21222abd6ff85c8be83c12d5a09eb"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "QQQM",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 267.53,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 266.1000061035156,
+        "high": 268.5,
+        "low": 265.17999267578125,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 266.09,
+        "high": 268.5,
+        "low": 265.18,
+        "close": 267.53
+      },
+      "acceptedClose": 267.53,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/QQQM?period1=946684800&period2=1796864637&interval=1d&events=div%2Csplit",
+          "ticker": "QQQM",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 266.1000061035156,
+            "high": 268.5,
+            "low": 265.17999267578125,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 266.1000061035156,
+            "high": 268.5,
+            "low": 265.17999267578125,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "821b18db3e29ca0aae05848035698609420989119693b2d7fcb2c063cd46dfb8"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usQQQM.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-QQQM-0",
+          "ticker": "QQQM",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 267.53,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 266.09,
+            "high": 268.5,
+            "low": 265.18,
+            "close": 267.53
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "4279d65d862cabc948816d5bf2405717f87a6990017d74f57b9d8b623716ad6f"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=QQQM&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-QQQM-0",
+          "ticker": "QQQM",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 267.53,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:15:00.000-0500",
+          "bar": {
+            "open": 266.09,
+            "high": 268.5,
+            "low": 265.17,
+            "close": 267.53
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "72a6f4932d40af2a7da23fbf62b51f4f16afd8d5c2e306e815e6523723cbaa84"
         }
       ],
       "automatic": true,
@@ -16342,6 +17486,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "SCHD",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 35.57,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 35.525001525878906,
+        "high": 35.65999984741211,
+        "low": 35.470001220703125,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 35.53,
+        "high": 35.66,
+        "low": 35.47,
+        "close": 35.57
+      },
+      "acceptedClose": 35.57,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/SCHD?period1=946684800&period2=1796864638&interval=1d&events=div%2Csplit",
+          "ticker": "SCHD",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 35.525001525878906,
+            "high": 35.65999984741211,
+            "low": 35.470001220703125,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 35.525001525878906,
+            "high": 35.65999984741211,
+            "low": 35.470001220703125,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "2842e0efa90682f48aa3136917255c64a4e47579942c6f46c58fbdb68da33e8e"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usSCHD.AM%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-SCHD-0",
+          "ticker": "SCHD",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 35.57,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 35.53,
+            "high": 35.66,
+            "low": 35.47,
+            "close": 35.57
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "49ae20faac363fc9b0521ce405b1f3e628892ebe358619f0d8386e5277fdddf2"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=SCHD&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-SCHD-0",
+          "ticker": "SCHD",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 35.57,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 35.53,
+            "high": 35.66,
+            "low": 35.47,
+            "close": 35.57
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "09a5f86dc0745e98180f7c58fcce079c3f9b6a93703e31cf422d9bfe2183036e"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "SGOV",
       "date": "2026-11-17",
       "currency": "USD",
@@ -17044,6 +18276,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "SGOV",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 100.49,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 100.48999786376953,
+        "high": 100.48999786376953,
+        "low": 100.4800033569336,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 100.49,
+        "high": 100.49,
+        "low": 100.48,
+        "close": 100.49
+      },
+      "acceptedClose": 100.49,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/SGOV?period1=946684800&period2=1796864639&interval=1d&events=div%2Csplit",
+          "ticker": "SGOV",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 100.48999786376953,
+            "high": 100.48999786376953,
+            "low": 100.4800033569336,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 100.48999786376953,
+            "high": 100.48999786376953,
+            "low": 100.4800033569336,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "d65f4d59fad646dd3a3317d4a9aaf8faafdd053c2b434d169244e6dffbe7001d"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usSGOV.N%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-SGOV-0",
+          "ticker": "SGOV",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 100.49,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:05:12",
+          "bar": {
+            "open": 100.49,
+            "high": 100.49,
+            "low": 100.48,
+            "close": 100.49
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "e835b0dce2ce77bcf3ff93c8c367e5e349a511af6070ac7937c9fccd6862ad18"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=SGOV&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-SGOV-0",
+          "ticker": "SGOV",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 100.49,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 100.49,
+            "high": 100.49,
+            "low": 100.48,
+            "close": 100.49
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "7a958cdb4ed61137538003d9c1b5f45049bc1172a07c40742e7d988d9c96e67a"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "SHY",
       "date": "2026-11-17",
       "currency": "USD",
@@ -17740,6 +19060,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T01:34:42.990Z",
           "sha256": "3d66140f51179b8b0e6cea7be8e5097711ec820b4708b36ba7486abcea182cd2"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "SHY",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 81.24,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 81.27999877929688,
+        "high": 81.30000305175781,
+        "low": 81.22000122070312,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 81.28,
+        "high": 81.3,
+        "low": 81.22,
+        "close": 81.24
+      },
+      "acceptedClose": 81.24,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/SHY?period1=946684800&period2=1796864639&interval=1d&events=div%2Csplit",
+          "ticker": "SHY",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 81.27999877929688,
+            "high": 81.30000305175781,
+            "low": 81.22000122070312,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 81.27999877929688,
+            "high": 81.30000305175781,
+            "low": 81.22000122070312,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "febc3033c1896e198b36c7148050d7718bc49736932a978a1216d74ead9cf64f"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usSHY.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-SHY-0",
+          "ticker": "SHY",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 81.24,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 81.28,
+            "high": 81.3,
+            "low": 81.22,
+            "close": 81.24
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "06778c00a340066841c7e263b9edd38eb9f7f6fef2c0d632edcf9a339e25fb03"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=SHY&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-SHY-0",
+          "ticker": "SHY",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 81.24,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:15:00.000-0500",
+          "bar": {
+            "open": 81.28,
+            "high": 81.3,
+            "low": 81.22,
+            "close": 81.24
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "64de67d2d98e8168168fcdb8bc964c6c0af30fbd4ecdd5f4efcbfd140a3cae69"
         }
       ],
       "automatic": true,
@@ -19798,6 +21206,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "SOXX",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 130.95,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 133.22999572753906,
+        "high": 133.89999389648438,
+        "low": 129.6800994873047,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 133.27,
+        "high": 133.9,
+        "low": 129.68,
+        "close": 130.95
+      },
+      "acceptedClose": 130.95,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/SOXX?period1=946684800&period2=1796864637&interval=1d&events=div%2Csplit",
+          "ticker": "SOXX",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 133.22999572753906,
+            "high": 133.89999389648438,
+            "low": 129.6800994873047,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 133.22999572753906,
+            "high": 133.89999389648438,
+            "low": 129.6800994873047,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "3c626daf0c4be9cf35e8ca290693d84d859b594f0ace06b19efcab4346c924a0"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usSOXX.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-SOXX-0",
+          "ticker": "SOXX",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 130.95,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 133.27,
+            "high": 133.9,
+            "low": 129.68,
+            "close": 130.95
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "425f2f338e3f12f2b0086e2dbfbf64d47cffc7592def4d6632304bf3587c79b7"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=SOXX&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-SOXX-0",
+          "ticker": "SOXX",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 130.95,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:15:00.000-0500",
+          "bar": {
+            "open": 133.27,
+            "high": 133.9,
+            "low": 129.68,
+            "close": 130.95
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "2882b875d69715ba947fac419a635d60cc363c1be0ea3e39cf6fed5fdd455222"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "SPCX",
       "date": "2026-11-17",
       "currency": "USD",
@@ -20500,6 +21996,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "SPCX",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 135.13,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 128.39999389648438,
+        "high": 135.64979553222656,
+        "low": 127.98999786376953,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 128.47,
+        "high": 135.65,
+        "low": 127.99,
+        "close": 135.13
+      },
+      "acceptedClose": 135.13,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/SPCX?period1=946684800&period2=1796864640&interval=1d&events=div%2Csplit",
+          "ticker": "SPCX",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 128.39999389648438,
+            "high": 135.64979553222656,
+            "low": 127.98999786376953,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 128.39999389648438,
+            "high": 135.64979553222656,
+            "low": 127.98999786376953,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "348314fbb0af76aec155d5da43b016b493a7ef68d4b1f4ee70031978a542a1e9"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usSPCX.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-SPCX-0",
+          "ticker": "SPCX",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 135.13,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 128.47,
+            "high": 135.65,
+            "low": 127.99,
+            "close": 135.13
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "0c40ef4589e27a0f12da53b9a97c00871ddfee79b5452c34cd1ee5bee39c07bb"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=SPCX&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-SPCX-0",
+          "ticker": "SPCX",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 135.13,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:00:00.000-0500",
+          "bar": {
+            "open": 128.47,
+            "high": 135.65,
+            "low": 127.98,
+            "close": 135.13
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "3c0ad347190700154aea1f0925b58d11b1fdeb08b71dc21b3c22d0e847095693"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "SPY",
       "date": "2026-11-17",
       "currency": "USD",
@@ -21196,6 +22780,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T01:34:42.990Z",
           "sha256": "6dc5f143933f43ed52cdc439d5e9aa8258eb90a79bc801cad36e9728e01b08be"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "SPY",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 724.36,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 722.7899780273438,
+        "high": 725.8195190429688,
+        "low": 719.3599853515625,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 722.79,
+        "high": 725.82,
+        "low": 719.36,
+        "close": 724.36
+      },
+      "acceptedClose": 724.36,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?period1=946684800&period2=1796864638&interval=1d&events=div%2Csplit",
+          "ticker": "SPY",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 722.7899780273438,
+            "high": 725.8195190429688,
+            "low": 719.3599853515625,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 722.7899780273438,
+            "high": 725.8195190429688,
+            "low": 719.3599853515625,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "7fe37bea89f99ad75bb8a71f54820293af70f6e86e479e480b5b1e3b5b7674c6"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usSPY.AM%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-SPY-0",
+          "ticker": "SPY",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 724.36,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 722.79,
+            "high": 725.82,
+            "low": 719.36,
+            "close": 724.36
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "c51e95a7c9c68cfafafeeaa34ec391a930507c062a71ac93d9e62b405c42cbe9"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=SPY&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-SPY-0",
+          "ticker": "SPY",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 724.36,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 722.79,
+            "high": 725.82,
+            "low": 719.36,
+            "close": 724.36
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "789be149a65f9182f8be79ccc07c099a853c0228cbb00a25edc31866fd3bb5c8"
         }
       ],
       "automatic": true,
@@ -22828,6 +24500,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "TLT",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 80.38,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 81.01000213623047,
+        "high": 81.07499694824219,
+        "low": 80.36000061035156,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 81.01,
+        "high": 81.08,
+        "low": 80.36,
+        "close": 80.38
+      },
+      "acceptedClose": 80.38,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/TLT?period1=946684800&period2=1796864639&interval=1d&events=div%2Csplit",
+          "ticker": "TLT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 81.01000213623047,
+            "high": 81.07499694824219,
+            "low": 80.36000061035156,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 81.01000213623047,
+            "high": 81.07499694824219,
+            "low": 80.36000061035156,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "060251280d03c4ad1aa80d6b1fdee5c897301aaa555ecc8a8ef235e3ba71e17d"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usTLT.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-TLT-0",
+          "ticker": "TLT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 80.38,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 81.01,
+            "high": 81.08,
+            "low": 80.36,
+            "close": 80.38
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "b764de984c8dee10d2862a67e27ced102b1c4caecd68c74f131eafb717aa4786"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=TLT&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-TLT-0",
+          "ticker": "TLT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 80.38,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:15:00.000-0500",
+          "bar": {
+            "open": 81.01,
+            "high": 81.08,
+            "low": 80.36,
+            "close": 80.38
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "026cf2ba72c10422e5f1a6cb5390dff96adb3d0174ed64852de7caa00af5fee1"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "TSLA",
       "date": "2026-11-17",
       "currency": "USD",
@@ -23524,6 +25284,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T01:34:42.990Z",
           "sha256": "5133dba7e57875a824ef3e63403ba0b72bf42918bfc31cd527416743660f3c23"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "TSLA",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 364.7,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 359.5450134277344,
+        "high": 366.510986328125,
+        "low": 351.9435119628906,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 360.03,
+        "high": 366.54,
+        "low": 351.93,
+        "close": 364.7
+      },
+      "acceptedClose": 364.7,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/TSLA?period1=946684800&period2=1796864640&interval=1d&events=div%2Csplit",
+          "ticker": "TSLA",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 359.5450134277344,
+            "high": 366.510986328125,
+            "low": 351.9435119628906,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 359.5450134277344,
+            "high": 366.510986328125,
+            "low": 351.9435119628906,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "1542c0b14eeb3f786e14df01b963a3924c1d631b2a99a9ad831b8d9f13c8cd92"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usTSLA.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-TSLA-0",
+          "ticker": "TSLA",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 364.7,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 360.03,
+            "high": 366.54,
+            "low": 351.93,
+            "close": 364.7
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "09062e69e71186bf22c31b36e1ecef49242ba3b0c8b298051fae62e987396919"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=TSLA&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-TSLA-0",
+          "ticker": "TSLA",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 364.7,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:00:00.000-0500",
+          "bar": {
+            "open": 360.03,
+            "high": 366.54,
+            "low": 351.93,
+            "close": 364.7
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "5e4bcd8fe1a33d2943dfb5b906ff38f0c0e8cc51d2e6c6e01540bd0247246ebe"
         }
       ],
       "automatic": true,
@@ -24232,6 +26080,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "VGT",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 104.46,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 103.68000030517578,
+        "high": 104.98699951171875,
+        "low": 103.36000061035156,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 103.68,
+        "high": 105,
+        "low": 103.35,
+        "close": 104.46
+      },
+      "acceptedClose": 104.46,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/VGT?period1=946684800&period2=1796864637&interval=1d&events=div%2Csplit",
+          "ticker": "VGT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 103.68000030517578,
+            "high": 104.98699951171875,
+            "low": 103.36000061035156,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 103.68000030517578,
+            "high": 104.98699951171875,
+            "low": 103.36000061035156,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "9a6be8ebb3012c82c260f9907ed644bccfbcbdfd766c542d85d6a6270d845faa"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usVGT.AM%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-VGT-0",
+          "ticker": "VGT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 104.46,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 103.68,
+            "high": 105,
+            "low": 103.35,
+            "close": 104.46
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "c022685385c7cb4e422cdf0f6bfc80e9c6b6286028f63a73a59d99a5573f7494"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=VGT&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-VGT-0",
+          "ticker": "VGT",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 104.46,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 103.68,
+            "high": 105,
+            "low": 103.35,
+            "close": 104.46
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "2ef6dbcaa94a6d758c045939977416bccb94cf86108fa6283dd2696961c2d6e3"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "VNQ",
       "date": "2026-11-17",
       "currency": "USD",
@@ -24928,6 +26864,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T01:34:42.990Z",
           "sha256": "577f01690a63b10e5efa21bc79b1a990e8d5ee4262ddece1e37f24f0d512d0dc"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "VNQ",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 95.93,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 96.13999938964844,
+        "high": 96.2699966430664,
+        "low": 95.51000213623047,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 96.14,
+        "high": 96.31,
+        "low": 95.51,
+        "close": 95.93
+      },
+      "acceptedClose": 95.93,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/VNQ?period1=946684800&period2=1796864638&interval=1d&events=div%2Csplit",
+          "ticker": "VNQ",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 96.13999938964844,
+            "high": 96.2699966430664,
+            "low": 95.51000213623047,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 96.13999938964844,
+            "high": 96.2699966430664,
+            "low": 95.51000213623047,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "af336e3b2e59f74777e92b67776a96261c27d872b440c0a5753bbbf42295e68d"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usVNQ.AM%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-VNQ-0",
+          "ticker": "VNQ",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 95.93,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 96.14,
+            "high": 96.31,
+            "low": 95.51,
+            "close": 95.93
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "214018f907c2b135e316bec994817a8a9f2081d966d527356c1cc414469022c0"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=VNQ&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-VNQ-0",
+          "ticker": "VNQ",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 95.93,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 96.14,
+            "high": 96.31,
+            "low": 95.51,
+            "close": 95.93
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "1e0af458cb716d8db2ee811cc64d47385090f6b54ebb2067b22f8c403b09277d"
         }
       ],
       "automatic": true,
@@ -25636,6 +27660,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "VOO",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 665.88,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 664.4000244140625,
+        "high": 667.1898803710938,
+        "low": 661.2698974609375,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 664.4,
+        "high": 667.19,
+        "low": 661.26,
+        "close": 665.88
+      },
+      "acceptedClose": 665.88,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/VOO?period1=946684800&period2=1796864639&interval=1d&events=div%2Csplit",
+          "ticker": "VOO",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 664.4000244140625,
+            "high": 667.1898803710938,
+            "low": 661.2698974609375,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 664.4000244140625,
+            "high": 667.1898803710938,
+            "low": 661.2698974609375,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "98f3d3a8673387eecf4b72f07274a3b207fbb0958c4b13eb3ee4a4a3458c6c86"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usVOO.AM%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-VOO-0",
+          "ticker": "VOO",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 665.88,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 664.4,
+            "high": 667.19,
+            "low": 661.26,
+            "close": 665.88
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "32825183b18085a79ca8974939ea2c21e4456e6b8233dbc8af21fbcedb5b623c"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=VOO&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-VOO-0",
+          "ticker": "VOO",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 665.88,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 664.4,
+            "high": 667.19,
+            "low": 661.26,
+            "close": 665.88
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "1408e306f720014963cff120681ce1bf8e4bb909f4d1af5f73cc4fc8c767497b"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "VTI",
       "date": "2026-11-17",
       "currency": "USD",
@@ -26332,6 +28444,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T01:34:42.990Z",
           "sha256": "b56450dc14a3f70f1a8b11b8ae87151cb25fd76c8ea4c19dbbc67230471488bf"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "VTI",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 357.76,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 357.1300048828125,
+        "high": 358.239990234375,
+        "low": 355.1700134277344,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 357.13,
+        "high": 358.25,
+        "low": 355.17,
+        "close": 357.76
+      },
+      "acceptedClose": 357.76,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/VTI?period1=946684800&period2=1796864638&interval=1d&events=div%2Csplit",
+          "ticker": "VTI",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 357.1300048828125,
+            "high": 358.239990234375,
+            "low": 355.1700134277344,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 357.1300048828125,
+            "high": 358.239990234375,
+            "low": 355.1700134277344,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "296a46c0a040802623bb849bbd9bda67a8271b090de7e1a31ea50b1ec9ac2528"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usVTI.AM%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-VTI-0",
+          "ticker": "VTI",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 357.76,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 357.13,
+            "high": 358.25,
+            "low": 355.17,
+            "close": 357.76
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "bc85b8f582eb513911fa0ee848af0ed08dd643fbc27288d97a862e74bff403e2"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=VTI&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-VTI-0",
+          "ticker": "VTI",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 357.76,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 357.13,
+            "high": 358.25,
+            "low": 355.17,
+            "close": 357.76
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "053eb4abd76187df7f57405878bf9553d54a64a2f6342df94ebfda713e45ab92"
         }
       ],
       "automatic": true,
@@ -27040,6 +29240,94 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "VWO",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 53.86,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 53.63999938964844,
+        "high": 53.900001525878906,
+        "low": 53.42499923706055,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 53.64,
+        "high": 53.9,
+        "low": 53.43,
+        "close": 53.86
+      },
+      "acceptedClose": 53.86,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/VWO?period1=946684800&period2=1796864638&interval=1d&events=div%2Csplit",
+          "ticker": "VWO",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 53.63999938964844,
+            "high": 53.900001525878906,
+            "low": 53.42499923706055,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 53.63999938964844,
+            "high": 53.900001525878906,
+            "low": 53.42499923706055,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "e98b93d6ee0cbdd597ce306f86f02e84b2155631675f9df44c16fd3d7f14324d"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usVWO.AM%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-VWO-0",
+          "ticker": "VWO",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 53.86,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 53.64,
+            "high": 53.9,
+            "low": 53.43,
+            "close": 53.86
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "873b858f0a5935fba7828a3182ed2990cc7f2bca07a0eb2705463cf559baa2dc"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=VWO&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-VWO-0",
+          "ticker": "VWO",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 53.86,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:10:00.000-0500",
+          "bar": {
+            "open": 53.64,
+            "high": 53.9,
+            "low": 53.43,
+            "close": 53.86
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "f1dd2bfe4a5714d8b498b9bfe5f9194e3aa3a3ee644cbf319d5f9588f00fbe47"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "VXUS",
       "date": "2026-11-17",
       "currency": "USD",
@@ -27736,6 +30024,94 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-04T01:34:42.990Z",
           "sha256": "b1ef6eb16f41455a8eb5403dab4ed5fe08dc80d41ee64e90c5ddba307721b32c"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "VXUS",
+      "date": "2026-12-08",
+      "currency": "USD",
+      "basisThrough": "2026-12-08",
+      "reviewedAt": "2026-12-09T01:04:02.300Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 80.28,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 80.08499908447266,
+        "high": 80.32539367675781,
+        "low": 79.70500183105469,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 80.09,
+        "high": 80.33,
+        "low": 79.71,
+        "close": 80.28
+      },
+      "acceptedClose": 80.28,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/VXUS?period1=946684800&period2=1796864638&interval=1d&events=div%2Csplit",
+          "ticker": "VXUS",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": null,
+          "bar": {
+            "open": 80.08499908447266,
+            "high": 80.32539367675781,
+            "low": 79.70500183105469,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 80.08499908447266,
+            "high": 80.32539367675781,
+            "low": 79.70500183105469,
+            "close": null
+          },
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "68db25366324cb492f7dd791a45c2735cf312ee23d7ddad5190263a2cb6c36d1"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=usVXUS.OQ%2Cday%2C2026-12-03%2C2026-12-08%2C640&_=1796778242300-VXUS-0",
+          "ticker": "VXUS",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 80.28,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08 16:00:01",
+          "bar": {
+            "open": 80.09,
+            "high": 80.33,
+            "low": 79.71,
+            "close": 80.28
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "3fed54e38adcae75a4eaa1b1277eae03fd0035681eafd5c38c1e5d2305d5c626"
+        },
+        {
+          "name": "CNBC",
+          "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=VXUS&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=1796778242300-VXUS-0",
+          "ticker": "VXUS",
+          "currency": "USD",
+          "date": "2026-12-08",
+          "value": 80.28,
+          "quoteKind": "regular-session close",
+          "sessionTime": "2026-12-08T16:15:00.000-0500",
+          "bar": {
+            "open": 80.09,
+            "high": 80.33,
+            "low": 79.71,
+            "close": 80.28
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-09T01:04:02.300Z",
+          "sha256": "044a5cc0cd7d01bb90456a103ce765a5b64345c39e9798c14e0d1614c68d3606"
         }
       ],
       "automatic": true,
