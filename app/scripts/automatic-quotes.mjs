@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import Calendar from '../market-calendar.js';
 import {CHAINS,HISTORY_START,RAW_DIR,fileFor} from './assets.mjs';
 import {tradingDate,isClosed} from './process.mjs';
@@ -29,6 +30,35 @@ function sourceMatches(source,record) {
   return identity&&source.ticker===ticker&&source.currency===record.currency&&source.date===record.date&&knownHost&&validBar(source.bar)&&samePrice(source.value,source.bar.close,1e-10);
 }
 
+// Only exchange-timestamped regular closes can complete a missing daily close.
+function inClosingWindow(ticker,date,sessionTime,checkedAt) {
+  const currency=currencyFor(ticker),zone=currency==='USD'?'America/New_York':'Asia/Hong_Kong';
+  if(!['USD','HKD'].includes(currency)||!Number.isInteger(sessionTime)||sessionTime<=0||!Number.isFinite(checkedAt)||
+    tradingDate(sessionTime,zone)!==date||(currency==='USD'&&!Calendar.session(date)))return false;
+  const hour=currency==='USD'?Calendar.closeHour(date):16;
+  const bell=dateAnchor(date,zone)+(hour-12)*3600; // dateAnchor is local noon.
+  return sessionTime>=bell&&sessionTime<bell+16*60&&checkedAt>=1000*(bell+30*60);
+}
+
+const dailyFields=['open','high','low'];
+function corroborateMissingClose({raw,id,ticker,date,primary,verifier,now}) {
+  const m=raw.meta;
+  if(!verifier||!primary||primary.value!=null||m.symbol!==ticker||m.currency!==currencyFor(ticker)||
+    m.exchangeTimezoneName!==(m.currency==='USD'?'America/New_York':'Asia/Hong_Kong')||
+    !inClosingWindow(ticker,date,m.regularMarketTime,now))return null;
+  const bar={...primary.bar,close:m.regularMarketPrice};
+  if(!validBar(bar)||!near(bar.high,m.regularMarketDayHigh)||!near(bar.low,m.regularMarketDayLow)||
+    !samePrice(bar.close,verifier.value,toleranceFor(id,ticker)))return null;
+  const market={name:primary.name,url:primary.url,ticker,currency:m.currency,date,value:bar.close,bar,
+    sessionTime:m.regularMarketTime,quoteKind:'regularMarketPrice',checkedAt:primary.checkedAt,
+    sha256:createHash('sha256').update(JSON.stringify([ticker,date,primary.bar,m.regularMarketTime,m.regularMarketPrice,m.regularMarketDayLow,m.regularMarketDayHigh])).digest('hex')};
+  const record={id,date,currency:m.currency,basisThrough:priceBasisThrough(raw,date,now),reviewedAt:new Date(now).toISOString(),
+    action:'fill-primary',closeOnly:true,acceptedFields:bar,acceptedClose:bar.close,originalPrimaryFields:primary.bar,
+    originalPrimaryClose:null,originalSecondarySource:verifier.name,originalSecondaryClose:verifier.value,
+    sources:[market,verifier],automatic:true,finding:'Completed only a missing daily close using the dated Yahoo regular-session price and an independent close.'};
+  return {accepted:bar.close,verifier,record,supportingSources:[market.name,verifier.name]};
+}
+
 export function validateAutomaticArchive(archive) {
   if(archive?.schemaVersion!==1||!Array.isArray(archive.records))throw Error('Invalid automatic quote archive');
   const keys=new Set();
@@ -39,7 +69,13 @@ export function validateAutomaticArchive(archive) {
     const tolerance=toleranceFor(record.id,ticker),support=record.sources?.filter(source=>sourceMatches(source,record)&&samePrice(source.value,record.acceptedClose,tolerance))||[];
     const names=new Set(support.map(source=>source.name));
     if(names.size<2)throw Error(`${key}: automatic resolution requires two independent agreeing sources`);
-    if(record.action!=='retain-primary'){
+    if(record.closeOnly){
+      const market=support.find(s=>s.name==='Yahoo Finance'&&s.quoteKind==='regularMarketPrice');
+      if(record.action!=='fill-primary'||record.originalPrimaryClose!==null||record.originalPrimaryFields?.close!==null||
+        !market||!inClosingWindow(ticker,record.date,market.sessionTime,Date.parse(record.reviewedAt))||
+        !near(market.value,record.acceptedClose)||!dailyFields.every(k=>near(market.bar[k],record.acceptedFields[k])&&near(record.originalPrimaryFields[k],record.acceptedFields[k])))
+        throw Error(key+': invalid regular-session close-only evidence');
+    }else if(record.action!=='retain-primary'){
       const bars=support.filter(source=>source.name!=='Yahoo Finance'&&sameBar(source.bar,record.acceptedFields,tolerance));
       if(new Set(bars.map(source=>source.name)).size<2)throw Error(`${key}: every replacement OHLC needs two non-primary sources`);
     }
@@ -139,7 +175,7 @@ export function fillVerifiedBar(input,record) {
   const originalFields=legacyFill?(legacyFill.originalPrimaryFields||Object.fromEntries(PRICE_FIELDS.map(key=>[key,null]))):Object.fromEntries(PRICE_FIELDS.map(key=>[key,quote[key]?.[index]??null]));
   const priorFill=raw.automaticQuoteFills?.find(item=>item.date===record.date);
   const wasMissing=!(quote.close[index]>0);
-  for(const key of PRICE_FIELDS)quote[key][index]=bar[key];
+  for(const key of (record.closeOnly?['close']:PRICE_FIELDS))quote[key][index]=bar[key];
   if(wasMissing)adjusted[index]=null;
   restoreMissingAdjusted(raw);
   raw.automaticQuoteFills=[...(raw.automaticQuoteFills||[]).filter(item=>item.date!==record.date),{id:record.id,ticker,date:record.date,reviewedAt:record.reviewedAt,sources:record.sources.map(source=>source.name),ohlc:bar,originalPrimaryFields:priorFill?.originalPrimaryFields||originalFields,timestampBasis:'local-calendar-date anchor'}];
@@ -157,6 +193,13 @@ export function replayAutomaticArchive(archive,{rawDir=RAW_DIR}={}) {
     const observed=index<0?null:quote.close[index];
     if(record.action==='fill-primary'){
       const accepted=Object.fromEntries(PRICE_FIELDS.map(key=>[key,record.acceptedFields[key]*scale]));
+      if(record.closeOnly){
+        const meta=raw.meta;
+        const revisedRegular=inClosingWindow(ticker,record.date,meta.regularMarketTime,Date.now())&&
+          Number.isFinite(meta.regularMarketPrice)&&!near(meta.regularMarketPrice,accepted.close);
+        if(index<0||!dailyFields.every(k=>near(quote[k][index],accepted[k]))||revisedRegular||
+          (observed!=null&&!near(observed,accepted.close))){pending.push(record);continue;}
+      }
       if(observed>0&&!sameBar(Object.fromEntries(PRICE_FIELDS.map(key=>[key,quote[key]?.[index]])),accepted,toleranceFor(record.id,ticker))){pending.push(record);continue;}
       raw=fillVerifiedBar(raw,record);
     }else{
@@ -286,6 +329,8 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
               const manualRecord=manual.records.find(record=>record.id===id&&record.date===date);
               const pendingDate=pending.some(record=>record.id===id&&record.date===date);
               let known=pendingDate?null:archivedDecision(manualRecord||previous,{raw,id,ticker,primary,secondary});
+              const fromRegular=verifier=>!manualRecord&&(!previous||pendingDate)?corroborateMissingClose({raw,id,ticker,date,primary,verifier,now}):null;
+              known??=fromRegular(secondary);
               const needsThird=!known&&(previous||!validBar(primary?.bar)||!secondary||!samePrice(primary.value,secondary.value,toleranceFor(id,ticker)));
               if(needsThird&&!third&&!thirdError){
                 try{third=await fetchBars({id,ticker,raw,source:thirdSource,from:dates[0],to:asOf,request,now,attempt});}
@@ -301,6 +346,7 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
               if(!known&&!pendingDate&&last)known=archivedDecision(manualRecord||previous,{raw,id,ticker,primary,secondary:last});
               // Only replace a missing independent vote. A disagreement among
               // three available providers still goes through the normal rules.
+              if(!known&&!secondary)known=fromRegular(last);
               const verifiesPrimary=last&&validBar(primary?.bar)&&samePrice(primary.value,last.value,toleranceFor(id,ticker));
               const missingVote=!last||(!secondary&&!verifiesPrimary);
               if(needsThird&&!known&&backupSource&&missingVote){
@@ -308,7 +354,8 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
                 const backup=sourceObservation(backupFeed,date);
                 if(backup){
                   secondary=secondary||last;last=backup;
-                  if(!pendingDate)known=archivedDecision(manualRecord||previous,{raw,id,ticker,primary,secondary:backup});
+                  if(!known&&!secondary)known=fromRegular(backup);
+                  if(!pendingDate)known??=archivedDecision(manualRecord||previous,{raw,id,ticker,primary,secondary:backup});
                 }
                 // Two reachable Asian histories can both omit a local holiday,
                 // even while a separate provider is offline.

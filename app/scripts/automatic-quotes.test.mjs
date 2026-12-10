@@ -401,3 +401,46 @@ test('a fourth quote that agrees with neither independent bar cannot overwrite t
   await assert.rejects(run(f,{request}),/disagree|ambiguous/);
   assert.equal(f.read().indicators.quote[0].close.at(-1),104);
 });
+
+test('a date-matched regular-session price fills only the missing close and is retained with independent evidence',async t=>{
+  const f=fixture(t,'SPY'),q=f.raw.indicators.quote[0];
+  Object.assign(f.raw.meta,{regularMarketTime:Date.parse(asOf+'T21:00:01Z')/1000,regularMarketPrice:100,regularMarketDayLow:99,regularMarketDayHigh:101});
+  q.open[2]=100.04;q.close[2]=null;f.raw.indicators.adjclose[0].adjclose[2]=null;f.save();
+  const result=await run(f,usCloseNetwork(f,{regular:{low:'98.98'}}));
+  const r=result.newRecords[0];
+  assert.equal(r.closeOnly,true);assert.equal(r.originalPrimaryClose,null);
+  assert.deepEqual(r.sources.map(s=>s.name),['Yahoo Finance','Tencent Finance']);
+  assert.equal(r.acceptedFields.open,100.04);
+  replayAutomaticArchive(result.automatic,{rawDir:f.rawDir});
+  assert.equal(f.read().indicators.quote[0].open[2],100.04);
+  assert.equal(f.read().indicators.quote[0].close[2],100);
+  for(const change of [rec=>rec.acceptedFields.open++,rec=>rec.sources[0].sessionTime-=86400,rec=>rec.sources[1].value++]) {
+    const invalid=structuredClone(result.automatic);change(invalid.records[0]);
+    assert.throws(()=>validateAutomaticArchive(invalid));
+  }
+  q.open[2]=100.02;f.save();
+  assert.equal(replayAutomaticArchive(result.automatic,{rawDir:f.rawDir}).pending.length,1);
+  assert.equal(f.read().indicators.quote[0].close[2],null);
+});
+
+test('intraday or mismatched regular-session metadata cannot substitute for independent price agreement',async t=>{
+  const f=fixture(t,'SPY'),q=f.raw.indicators.quote[0];q.close[2]=null;
+  const base={regularMarketTime:Date.parse(asOf+'T21:00:01Z')/1000,regularMarketPrice:100,regularMarketDayLow:99,regularMarketDayHigh:101};
+  for(const edge of [{regularMarketTime:base.regularMarketTime-3600},{regularMarketTime:base.regularMarketTime+3600},{regularMarketTime:base.regularMarketTime-86400},{regularMarketDayHigh:102},{regularMarketPrice:100.5}]){
+    Object.assign(f.raw.meta,base,edge);f.save();
+    await assert.rejects(run(f,usCloseNetwork(f,{regular:{low:'98.98'}})),/unresolved/);
+  }
+});
+
+test('Hong Kong closing auction data can be corroborated while Eastmoney is offline, but the next local day cannot substitute',async t=>{
+  const f=fixture(t,'HSI');
+  Object.assign(f.raw.meta,{currency:'HKD',exchangeTimezoneName:'Asia/Hong_Kong',exchangeName:'HKG',
+    regularMarketTime:Date.parse(asOf+'T08:08:34Z')/1000,regularMarketPrice:100,regularMarketDayLow:99,regularMarketDayHigh:101});
+  f.raw.indicators.quote[0].close[2]=null;f.save();
+  const unavailable={eastmoney:Error('temporary outage')},net=network(f,unavailable);
+  const result=await run(f,net);
+  assert.deepEqual(result.newRecords[0].sources.map(s=>s.name),['Yahoo Finance','Tencent Finance']);
+  assert.equal(net.calls.length,1);
+  f.raw.meta.regularMarketTime+=86400;f.save();
+  await assert.rejects(run(f,network(f,unavailable)),/outage/);
+});
