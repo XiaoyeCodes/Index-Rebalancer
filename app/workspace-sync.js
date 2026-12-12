@@ -192,7 +192,8 @@ export async function workspaceSync(endpoint,seed,token) {
     },
     async listBackups() {
       const {files}=await request('/backups');
-      return {files:await Promise.all(files.map(async file=>{
+      // The server returns newest first, including on older deployments.
+      return {files:await Promise.all(files.slice(0,2).map(async file=>{
         const id=file.id;
         const createdAt=`${id.slice(0,4)}-${id.slice(4,6)}-${id.slice(6,8)}T${id.slice(9,11)}:${id.slice(11,13)}:${id.slice(13,15)}.${id.slice(15,18)}Z`;
         const parts=id.split('.');

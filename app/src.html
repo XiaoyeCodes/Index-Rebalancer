@@ -110,6 +110,64 @@
       <div><span class="l">累计投入 · USD</span><strong class="v" id="ledgerInvested">—</strong></div>
       <div><span class="l">当前持仓市值 · USD</span><strong class="v" id="ledgerValue">—</strong></div>
     </div>
+    <section class="panel ledger-charts" id="ledgerCharts" aria-labelledby="ledgerChartTitle" hidden>
+      <div class="panel-h">
+        <div><h2 id="ledgerChartTitle">资产变化</h2><p id="ledgerChartPeriod" class="small muted" aria-live="polite"></p></div>
+        <div class="seg" id="ledgerRange" role="group" aria-label="图表时间范围">
+          <button type="button" data-v="month" aria-pressed="false">近1个月</button>
+          <button type="button" data-v="quarter" aria-pressed="false">近3个月</button>
+          <button type="button" data-v="ytd" aria-pressed="false">今年</button>
+          <button type="button" data-v="year" aria-pressed="false">近1年</button>
+          <button type="button" data-v="all" aria-pressed="true">全部</button>
+        </div>
+      </div>
+      <p id="ledgerChartMessage" class="small muted" role="status" hidden></p>
+      <div id="ledgerChartBody">
+        <div class="ledger-lines">
+          <figure>
+            <figcaption>资产增长 <time class="ledger-cursor-date"></time></figcaption>
+            <div class="ledger-keys">
+              <span>持仓总市值 <b id="ledgerChartValue"></b></span>
+              <span class="ledger-paid-key">累计投入 <b id="ledgerChartPaid"></b></span>
+            </div>
+            <div class="ledger-plot" id="ledgerGrowth" tabindex="0" role="slider" aria-label="资产增长，左右方向键查看各日期"></div>
+          </figure>
+          <figure>
+            <figcaption>收益走势 <time class="ledger-cursor-date"></time></figcaption>
+            <div class="ledger-keys ledger-profit-keys">
+              <span>累计收益 <b id="ledgerChartProfit"></b></span>
+              <span>净投入 <b id="ledgerChartNet"></b></span>
+            </div>
+            <div class="ledger-plot" id="ledgerProfitPlot" tabindex="0" role="slider" aria-label="收益走势，左右方向键查看各日期"></div>
+          </figure>
+        </div>
+        <figure class="ledger-contribution">
+          <figcaption>标的收益贡献 <span>区间收益 <b id="ledgerIntervalProfit"></b></span></figcaption>
+          <ol id="ledgerContributors" aria-label="各标的区间盈亏，按金额从高到低排列"></ol>
+          <button class="linkbtn" type="button" id="ledgerMoreContributors" aria-controls="ledgerContributors" aria-expanded="false" hidden>显示全部</button>
+          <p class="small muted" id="ledgerContributionNote" hidden></p>
+        </figure>
+        <div class="ledger-asset-notes small muted">
+          <p>曲线显示累计值，贡献图只计算所选期间的盈亏。累计收益 = 持仓总市值 − 净投入，净投入已扣除卖出回款。</p>
+          <p>历史市值按已确认的股数和当时可用的复权周收盘价或记账参考价估算，不含闲置现金。</p>
+          <p id="ledgerChartNote" hidden></p>
+        </div>
+      </div>
+    </section>
+    <details class="panel ledger-assets" id="ledgerAssets" open hidden>
+      <summary class="panel-h"><h2>各标的收益<span class="small">累计 · USD</span></h2></summary>
+      <div class="tbl-wrap">
+        <table class="num" aria-label="各标的累计收益（美元）">
+          <thead><tr><th>标的</th><th class="r">累计买入</th><th class="r">累计卖出</th><th class="r">当前市值</th><th class="r">收益金额</th><th class="r">收益率</th></tr></thead>
+          <tbody id="ledgerAssetRows"></tbody>
+        </table>
+      </div>
+      <div class="ledger-asset-notes small muted">
+        <p>收益金额 = 当前市值 + 累计卖出 − 累计买入。收益率 = 收益金额 ÷ 累计买入。累计买入含期初成本和换仓买入，合计可能高于组合投入。</p>
+        <p id="ledgerAssetEstimate" hidden>标为「估算」的行按期初参考市值分摊总成本，或按各笔参考成交金额分摊股数核对时的差额。</p>
+        <p id="ledgerAssetMissing" hidden>成本未填写或交易金额无法分摊时，相关收益显示为「—」。请核对期初成本和交易明细。</p>
+      </div>
+    </details>
     <div class="panel ledger-panel">
       <div class="panel-h"><h2>记账明细</h2><div class="ledger-actions"><button class="btn sm" id="ledgerBackfill" type="button">补录历史成交</button><button class="btn sm" id="ledgerSetup" type="button">设置期初成本</button></div></div>
       <div id="ledgerFilters" class="ledger-filters" role="group" aria-label="记账日期筛选">
@@ -360,7 +418,7 @@
         <button type="button" class="btn danger-outline" id="investmentDataClear" data-investment-action>清空投资数据</button>
       </div>
       <input id="investmentBackupFile" type="file" accept=".json,application/json" hidden>
-      <p class="small muted" id="investmentDataCloudHint"></p>
+      <p class="small muted" id="investmentDataCloudHint">云端只保留最近 2 份备份。手动备份和清空前备份共用这两个名额，存满后自动替换最早的一份。</p>
       <p class="small muted" id="lastInvestmentBackup"></p>
       <p class="small" id="investmentDataStatus" role="status" aria-live="polite"></p>
       <div id="investmentBackups" class="investment-backups" hidden></div>
@@ -414,6 +472,7 @@
 <dialog class="execution-dialog investment-data-dialog" id="backupNameDialog" aria-labelledby="backupNameTitle">
   <form id="backupNameForm">
     <h2 id="backupNameTitle">备份到 GitHub</h2>
+    <p class="small muted">只保留最近 2 份。已有 2 份时，新备份会替换最早的一份。如需长期保留，可先下载到本机。</p>
     <div class="field"><label for="backupName">备份名称（可选）</label><input id="backupName" type="text" maxlength="30" autocomplete="off" placeholder="例如：调整定投前" autofocus></div>
     <p class="execution-intro">备份会自动记录创建日期和时间。</p>
     <div class="execution-actions"><button type="button" class="btn" id="backupNameCancel">取消</button><button type="submit" class="btn primary">确认备份</button></div>
@@ -425,7 +484,7 @@
     <h2 id="investmentDataTitle">清空投资数据？</h2>
     <p class="execution-intro" id="investmentDataIntro"></p>
     <p class="investment-data-preview" id="investmentDataPreview"></p>
-    <label class="investment-backup-check" id="backupBeforeClearRow"><input id="backupBeforeClear" type="checkbox" checked>清空前先备份到 GitHub（推荐）</label>
+    <label class="investment-backup-check" id="backupBeforeClearRow"><input id="backupBeforeClear" type="checkbox" checked>清空前先备份到 GitHub（已有 2 份时替换最早的一份）</label>
     <div class="field"><label for="investmentDataPassword">再次输入登录密码</label><input id="investmentDataPassword" type="password" autocomplete="current-password" maxlength="512" required></div>
     <p class="settings-message" id="investmentDataMessage" role="status" aria-live="polite"></p>
     <div class="execution-actions"><button type="button" class="btn" id="investmentDataCancel">取消</button><button type="submit" class="btn primary danger" id="investmentDataSubmit">确认清空</button></div>
@@ -527,6 +586,7 @@
 <script src="investment-book.js"></script>
 <script src="investment-data-ui.js"></script>
 <script src="ledger.js"></script>
+<script src="ledger-charts.js"></script>
 <script src="ledger-ui.js"></script>
 <script src="ai.js"></script>
 <script>

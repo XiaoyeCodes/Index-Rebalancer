@@ -46,6 +46,13 @@ function bindInvestmentData() {
   };
   let pending=null,working=false;
   const say=text=>{$('#investmentDataStatus').textContent=text;};
+  async function backupToGitHub(book,name='') {
+    const saved=await sync.createBackup(book,name);
+    // A rotation can invalidate a restore/download button in an open list.
+    $('#investmentBackups').hidden=true;
+    $('#investmentBackups').textContent='';
+    $('#lastInvestmentBackup').textContent='最近备份 '+backupLabel(saved.backup.createdAt,name);
+  }
   const checked=value=>InvestmentData.validate(value,IDS);
   async function importFile(value){return checked(sync?await sync.importBackup(value):value);}
   function describe(book){const s=InvestmentData.summary(book);return `${s.holdings} 个持仓标的 · ${s.records} 条成交／核对记录 · ${s.templates} 个自建模型；每月预算 ¥${s.monthly.toLocaleString()}，计划日 ${s.day} 日。`;}
@@ -77,11 +84,9 @@ function bindInvestmentData() {
     return guarded(async()=>{
       const name=backupName.value.trim();
       backupDialog.close();say('正在加密并保存到 GitHub…');
-      const saved=await sync.createBackup(currentInvestmentBook(),name);
+      await backupToGitHub(currentInvestmentBook(),name);
       backupName.value='';
-      say('已备份到 GitHub，回读校验通过。');
-      $('#investmentBackups').hidden=true;
-      $('#lastInvestmentBackup').textContent='最近备份 '+backupLabel(saved.backup.createdAt,name);
+      say('已备份到 GitHub，回读校验通过。云端最多保留 2 份。');
     });
   };
   $('#investmentBackupDownload').onclick=()=>guarded(async()=>{
@@ -102,7 +107,7 @@ function bindInvestmentData() {
       }
       row.prepend(label);list.append(row);
     }
-    say(`共 ${files.length} 份 GitHub 备份，恢复前可核对内容。`);
+    say(`GitHub 备份 ${files.length} / 2，按时间从新到旧排列。恢复前可核对内容。`);
   });
   $('#investmentBackupImport').onclick=()=>$('#investmentBackupFile').click();
   $('#investmentBackupFile').onchange=event=>guarded(async()=>{
@@ -127,7 +132,7 @@ function bindInvestmentData() {
       if(task.mode==='clear'&&$('#backupBeforeClear').checked){
         if(!sync)throw Error('GitHub备份需要登录网页版。');
         message.textContent='正在备份到 GitHub，校验成功后才会清空…';
-        await sync.createBackup(task.expected);
+        await backupToGitHub(task.expected);
       }
       const epoch=crypto.randomUUID(),next=task.mode==='clear'?InvestmentData.clear(task.expected,epoch):InvestmentData.restore(task.book,epoch);
       message.textContent=task.mode==='clear'?'正在清空并同步…':'正在恢复并同步…';

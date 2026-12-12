@@ -4019,6 +4019,109 @@ body:has(#assistant:not([hidden])) .data-status {display:none}
 
 .ledger-totals.kpis {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:1.5rem 0;}
 .ledger-totals .v {display:block;font-variant-numeric:tabular-nums;}
+.ledger-charts {
+  --chart-pad:clamp(16px,2vw,24px);
+  --chart-blue:#3254c4;
+  --chart-cost:#706c7b;
+  margin-bottom:24px;
+  font-variant-numeric:tabular-nums;
+}
+.ledger-charts .panel-h {align-items:center;padding-inline:var(--chart-pad);}
+.ledger-charts .seg {align-self:center;}
+#ledgerChartPeriod {margin:5px 0 0;}
+#ledgerChartPeriod:empty {display:none;}
+#ledgerChartMessage {padding:0 var(--chart-pad);}
+.ledger-lines {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+.ledger-charts figure {min-width:0;margin:0;padding:20px var(--chart-pad);}
+.ledger-lines figure+figure {border-left:1px solid var(--line);}
+.ledger-charts figcaption {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:17px;font-weight:600;letter-spacing:-.02em;}
+.ledger-charts figcaption time,.ledger-contribution figcaption span {font-size:12px;letter-spacing:0;font-weight:400;color:var(--ink-3);}
+.ledger-keys {display:flex;gap:8px 22px;flex-wrap:wrap;margin:12px 0;font-size:12px;color:var(--ink-3);}
+.ledger-keys span {display:flex;align-items:center;gap:6px;}
+.ledger-keys span::before {content:'';width:16px;border-top:3px solid var(--chart-blue);}
+.ledger-keys .ledger-paid-key::before {border-top:2px dashed var(--chart-cost);}
+.ledger-profit-keys span::before {display:none;}
+.ledger-keys b,.ledger-contribution figcaption b {font-size:16px;font-weight:600;letter-spacing:-.02em;}
+.ledger-keys b:not(.pos,.neg),.ledger-contribution figcaption b:not(.pos,.neg) {color:var(--ink);}
+.ledger-plot {display:grid;place-items:center;min-width:0;height:226px;touch-action:pan-y;color:var(--ink-3);font-size:13px;}
+.ledger-plot[role=slider] {cursor:crosshair;}
+.ledger-plot:focus-visible {outline:2px solid var(--chart-blue);outline-offset:3px;}
+.ledger-plot svg {display:block;width:100%;height:100%;pointer-events:none;}
+.ledger-plot text {font-size:12px;fill:var(--ink-3);}
+.ledger-plot path {stroke:currentColor;fill:none;}
+.ledger-plot .lc-grid {stroke:var(--line);stroke-dasharray:3 4;}
+.ledger-plot .lc-zero {stroke:var(--line-2);stroke-dasharray:none;}
+.ledger-plot .lc-line {stroke-width:2.4;stroke-linejoin:round;}
+.ledger-plot .lc-value {color:var(--chart-blue);}
+.ledger-plot .lc-invested {color:var(--chart-cost);}
+.ledger-plot .lc-invested .lc-line {stroke-width:1.8;stroke-dasharray:6 4;}
+.ledger-plot circle {fill:currentColor;}
+.ledger-plot .lc-cursor path {stroke:var(--ink-3);stroke-dasharray:3 3;}
+.ledger-plot .lc-cursor.is-latest path {opacity:0;}
+.ledger-plot .lc-cursor circle {stroke:var(--surface);stroke-width:1.6;}
+.ledger-contribution {border-top:1px solid var(--line);}
+.ledger-contribution figcaption span b {margin-left:6px;}
+.ledger-contribution ol {display:grid;gap:11px;list-style:none;padding:0;margin:16px 0 0;}
+.ledger-contribution li {display:grid;grid-template-columns:minmax(160px,23%) minmax(0,1fr) minmax(108px,14%);gap:14px;align-items:center;font-size:14px;}
+.ledger-contribution li>div:first-child {display:flex;align-items:baseline;gap:8px;color:var(--ink);}
+.ledger-contribution li span {font-size:12px;color:var(--ink-3);overflow-wrap:anywhere;}
+.ledger-contribution strong {text-align:right;overflow-wrap:anywhere;font-weight:600;}
+.ledger-bar {position:relative;height:12px;background:#f5f6f9;}
+.ledger-bar::before {content:'';position:absolute;top:-6px;bottom:-6px;width:1px;left:50%;background:var(--line-2);}
+.ledger-bar i {position:absolute;top:0;bottom:0;background:currentColor;}
+#ledgerMoreContributors,#ledgerContributionNote {margin:12px 0 0;}
+@media(max-width:900px) {
+  .ledger-lines {grid-template-columns:minmax(0,1fr);}
+  .ledger-lines figure+figure {border-left:0;border-top:1px solid var(--line);}
+}
+@media(max-width:600px) {
+  .ledger-charts .seg {display:grid;width:100%;grid-template-columns:1.25fr 1.25fr .85fr 1fr .85fr;gap:0;}
+  .ledger-charts .seg button {min-height:38px;font-size:12px;padding:3px 0;white-space:nowrap;}
+  .ledger-plot {height:188px;}
+  .ledger-keys {gap:10px;justify-content:space-between;}
+  .ledger-keys span {display:grid;grid-template-columns:auto 1fr;gap:3px 6px;}
+  .ledger-keys b {grid-column:1/-1;}
+  .ledger-charts figure {padding-block:16px;}
+  .ledger-contribution li {grid-template-columns:72px minmax(0,1fr) minmax(85px,28%);gap:8px;font-size:13px;}
+  .ledger-contribution li>div:first-child {display:block;}
+  .ledger-contribution li span {display:block;font-size:11px;line-height:1.4;}
+  .ledger-contribution ol {gap:12px;}
+}
+.ledger-assets {margin-bottom:1.5rem;}
+.ledger-assets summary {cursor:pointer;list-style:none;}
+.ledger-assets summary::-webkit-details-marker {display:none;}
+.ledger-assets summary::after {content:'';width:8px;height:8px;border:solid var(--ink-3);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);}
+.ledger-assets[open] summary::after {transform:rotate(225deg);}
+.ledger-assets:not([open]) summary {border-bottom:0;}
+.ledger-assets .tk {min-width:0;}
+.ledger-assets .r {white-space:nowrap;}
+.ledger-assets .asset-profit,.ledger-assets .asset-rate {font-weight:600;}
+.ledger-asset-notes {padding:12px 22px;border-top:1px solid var(--line);line-height:1.65;}
+.ledger-asset-notes p {margin:0;}
+.ledger-asset-notes p+p {margin-top:4px;}
+@media(max-width:800px) {
+  .ledger-assets table,.ledger-assets tbody {display:block;}
+  .ledger-assets thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  .ledger-assets tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px;padding:16px;border-bottom:1px solid var(--line);}
+  .ledger-assets tr:last-child {border:0;}
+  .ledger-assets td {min-width:0;padding:0;border:0;overflow-wrap:anywhere;}
+  .ledger-assets td:first-child {grid-area:1/1/3/3;align-self:center;}
+  .ledger-assets .asset-profit {grid-area:1/3;font-size:15px;}
+  .ledger-assets .asset-rate {grid-area:2/3;}
+  .ledger-assets td.r {white-space:normal;}
+  .ledger-assets td[data-label] {margin-top:10px;font-size:12px;}
+  .ledger-assets td[data-label]::before {content:attr(data-label);display:block;color:var(--ink-3);font-size:11px;margin-bottom:2px;}
+  .ledger-assets td:nth-child(2) {text-align:left;}
+  .ledger-assets td:nth-child(3) {text-align:center;}
+  .ledger-assets .asset-logo {width:38px;height:38px;}
+  .ledger-asset-notes {padding-inline:16px;}
+}
+@media(max-width:480px) {
+  .ledger-totals.kpis > div {padding:12px;}
+  .ledger-totals.kpis .v {font-size:clamp(18px,5.5vw,25px);}
+  .ledger-assets .panel-h {align-items:center;}
+  .ledger-assets .panel-h h2 .small {display:inline-block;margin:0 0 0 10px;}
+}
 .ledger-panel .panel-h,.ledger-actions {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;}
 .ledger-panel {--ledger-gutter:clamp(1rem,2vw,1.5rem);}
 .ledger-panel form {margin:1rem var(--ledger-gutter);padding:1rem;background:var(--sunken);border:1px solid var(--line);border-radius:12px;}
@@ -4190,6 +4293,64 @@ body:has(#assistant:not([hidden])) .data-status {display:none}
       <div><span class="l">累计投入 · USD</span><strong class="v" id="ledgerInvested">—</strong></div>
       <div><span class="l">当前持仓市值 · USD</span><strong class="v" id="ledgerValue">—</strong></div>
     </div>
+    <section class="panel ledger-charts" id="ledgerCharts" aria-labelledby="ledgerChartTitle" hidden>
+      <div class="panel-h">
+        <div><h2 id="ledgerChartTitle">资产变化</h2><p id="ledgerChartPeriod" class="small muted" aria-live="polite"></p></div>
+        <div class="seg" id="ledgerRange" role="group" aria-label="图表时间范围">
+          <button type="button" data-v="month" aria-pressed="false">近1个月</button>
+          <button type="button" data-v="quarter" aria-pressed="false">近3个月</button>
+          <button type="button" data-v="ytd" aria-pressed="false">今年</button>
+          <button type="button" data-v="year" aria-pressed="false">近1年</button>
+          <button type="button" data-v="all" aria-pressed="true">全部</button>
+        </div>
+      </div>
+      <p id="ledgerChartMessage" class="small muted" role="status" hidden></p>
+      <div id="ledgerChartBody">
+        <div class="ledger-lines">
+          <figure>
+            <figcaption>资产增长 <time class="ledger-cursor-date"></time></figcaption>
+            <div class="ledger-keys">
+              <span>持仓总市值 <b id="ledgerChartValue"></b></span>
+              <span class="ledger-paid-key">累计投入 <b id="ledgerChartPaid"></b></span>
+            </div>
+            <div class="ledger-plot" id="ledgerGrowth" tabindex="0" role="slider" aria-label="资产增长，左右方向键查看各日期"></div>
+          </figure>
+          <figure>
+            <figcaption>收益走势 <time class="ledger-cursor-date"></time></figcaption>
+            <div class="ledger-keys ledger-profit-keys">
+              <span>累计收益 <b id="ledgerChartProfit"></b></span>
+              <span>净投入 <b id="ledgerChartNet"></b></span>
+            </div>
+            <div class="ledger-plot" id="ledgerProfitPlot" tabindex="0" role="slider" aria-label="收益走势，左右方向键查看各日期"></div>
+          </figure>
+        </div>
+        <figure class="ledger-contribution">
+          <figcaption>标的收益贡献 <span>区间收益 <b id="ledgerIntervalProfit"></b></span></figcaption>
+          <ol id="ledgerContributors" aria-label="各标的区间盈亏，按金额从高到低排列"></ol>
+          <button class="linkbtn" type="button" id="ledgerMoreContributors" aria-controls="ledgerContributors" aria-expanded="false" hidden>显示全部</button>
+          <p class="small muted" id="ledgerContributionNote" hidden></p>
+        </figure>
+        <div class="ledger-asset-notes small muted">
+          <p>曲线显示累计值，贡献图只计算所选期间的盈亏。累计收益 = 持仓总市值 − 净投入，净投入已扣除卖出回款。</p>
+          <p>历史市值按已确认的股数和当时可用的复权周收盘价或记账参考价估算，不含闲置现金。</p>
+          <p id="ledgerChartNote" hidden></p>
+        </div>
+      </div>
+    </section>
+    <details class="panel ledger-assets" id="ledgerAssets" open hidden>
+      <summary class="panel-h"><h2>各标的收益<span class="small">累计 · USD</span></h2></summary>
+      <div class="tbl-wrap">
+        <table class="num" aria-label="各标的累计收益（美元）">
+          <thead><tr><th>标的</th><th class="r">累计买入</th><th class="r">累计卖出</th><th class="r">当前市值</th><th class="r">收益金额</th><th class="r">收益率</th></tr></thead>
+          <tbody id="ledgerAssetRows"></tbody>
+        </table>
+      </div>
+      <div class="ledger-asset-notes small muted">
+        <p>收益金额 = 当前市值 + 累计卖出 − 累计买入。收益率 = 收益金额 ÷ 累计买入。累计买入含期初成本和换仓买入，合计可能高于组合投入。</p>
+        <p id="ledgerAssetEstimate" hidden>标为「估算」的行按期初参考市值分摊总成本，或按各笔参考成交金额分摊股数核对时的差额。</p>
+        <p id="ledgerAssetMissing" hidden>成本未填写或交易金额无法分摊时，相关收益显示为「—」。请核对期初成本和交易明细。</p>
+      </div>
+    </details>
     <div class="panel ledger-panel">
       <div class="panel-h"><h2>记账明细</h2><div class="ledger-actions"><button class="btn sm" id="ledgerBackfill" type="button">补录历史成交</button><button class="btn sm" id="ledgerSetup" type="button">设置期初成本</button></div></div>
       <div id="ledgerFilters" class="ledger-filters" role="group" aria-label="记账日期筛选">
@@ -4440,7 +4601,7 @@ body:has(#assistant:not([hidden])) .data-status {display:none}
         <button type="button" class="btn danger-outline" id="investmentDataClear" data-investment-action>清空投资数据</button>
       </div>
       <input id="investmentBackupFile" type="file" accept=".json,application/json" hidden>
-      <p class="small muted" id="investmentDataCloudHint"></p>
+      <p class="small muted" id="investmentDataCloudHint">云端只保留最近 2 份备份。手动备份和清空前备份共用这两个名额，存满后自动替换最早的一份。</p>
       <p class="small muted" id="lastInvestmentBackup"></p>
       <p class="small" id="investmentDataStatus" role="status" aria-live="polite"></p>
       <div id="investmentBackups" class="investment-backups" hidden></div>
@@ -4494,6 +4655,7 @@ body:has(#assistant:not([hidden])) .data-status {display:none}
 <dialog class="execution-dialog investment-data-dialog" id="backupNameDialog" aria-labelledby="backupNameTitle">
   <form id="backupNameForm">
     <h2 id="backupNameTitle">备份到 GitHub</h2>
+    <p class="small muted">只保留最近 2 份。已有 2 份时，新备份会替换最早的一份。如需长期保留，可先下载到本机。</p>
     <div class="field"><label for="backupName">备份名称（可选）</label><input id="backupName" type="text" maxlength="30" autocomplete="off" placeholder="例如：调整定投前" autofocus></div>
     <p class="execution-intro">备份会自动记录创建日期和时间。</p>
     <div class="execution-actions"><button type="button" class="btn" id="backupNameCancel">取消</button><button type="submit" class="btn primary">确认备份</button></div>
@@ -4505,7 +4667,7 @@ body:has(#assistant:not([hidden])) .data-status {display:none}
     <h2 id="investmentDataTitle">清空投资数据？</h2>
     <p class="execution-intro" id="investmentDataIntro"></p>
     <p class="investment-data-preview" id="investmentDataPreview"></p>
-    <label class="investment-backup-check" id="backupBeforeClearRow"><input id="backupBeforeClear" type="checkbox" checked>清空前先备份到 GitHub（推荐）</label>
+    <label class="investment-backup-check" id="backupBeforeClearRow"><input id="backupBeforeClear" type="checkbox" checked>清空前先备份到 GitHub（已有 2 份时替换最早的一份）</label>
     <div class="field"><label for="investmentDataPassword">再次输入登录密码</label><input id="investmentDataPassword" type="password" autocomplete="current-password" maxlength="512" required></div>
     <p class="settings-message" id="investmentDataMessage" role="status" aria-live="polite"></p>
     <div class="execution-actions"><button type="button" class="btn" id="investmentDataCancel">取消</button><button type="submit" class="btn primary danger" id="investmentDataSubmit">确认清空</button></div>
@@ -4839,6 +5001,13 @@ function bindInvestmentData() {
   };
   let pending=null,working=false;
   const say=text=>{$('#investmentDataStatus').textContent=text;};
+  async function backupToGitHub(book,name='') {
+    const saved=await sync.createBackup(book,name);
+    // A rotation can invalidate a restore/download button in an open list.
+    $('#investmentBackups').hidden=true;
+    $('#investmentBackups').textContent='';
+    $('#lastInvestmentBackup').textContent='最近备份 '+backupLabel(saved.backup.createdAt,name);
+  }
   const checked=value=>InvestmentData.validate(value,IDS);
   async function importFile(value){return checked(sync?await sync.importBackup(value):value);}
   function describe(book){const s=InvestmentData.summary(book);return `${s.holdings} 个持仓标的 · ${s.records} 条成交／核对记录 · ${s.templates} 个自建模型；每月预算 ¥${s.monthly.toLocaleString()}，计划日 ${s.day} 日。`;}
@@ -4870,11 +5039,9 @@ function bindInvestmentData() {
     return guarded(async()=>{
       const name=backupName.value.trim();
       backupDialog.close();say('正在加密并保存到 GitHub…');
-      const saved=await sync.createBackup(currentInvestmentBook(),name);
+      await backupToGitHub(currentInvestmentBook(),name);
       backupName.value='';
-      say('已备份到 GitHub，回读校验通过。');
-      $('#investmentBackups').hidden=true;
-      $('#lastInvestmentBackup').textContent='最近备份 '+backupLabel(saved.backup.createdAt,name);
+      say('已备份到 GitHub，回读校验通过。云端最多保留 2 份。');
     });
   };
   $('#investmentBackupDownload').onclick=()=>guarded(async()=>{
@@ -4895,7 +5062,7 @@ function bindInvestmentData() {
       }
       row.prepend(label);list.append(row);
     }
-    say(`共 ${files.length} 份 GitHub 备份，恢复前可核对内容。`);
+    say(`GitHub 备份 ${files.length} / 2，按时间从新到旧排列。恢复前可核对内容。`);
   });
   $('#investmentBackupImport').onclick=()=>$('#investmentBackupFile').click();
   $('#investmentBackupFile').onchange=event=>guarded(async()=>{
@@ -4920,7 +5087,7 @@ function bindInvestmentData() {
       if(task.mode==='clear'&&$('#backupBeforeClear').checked){
         if(!sync)throw Error('GitHub备份需要登录网页版。');
         message.textContent='正在备份到 GitHub，校验成功后才会清空…';
-        await sync.createBackup(task.expected);
+        await backupToGitHub(task.expected);
       }
       const epoch=crypto.randomUUID(),next=task.mode==='clear'?InvestmentData.clear(task.expected,epoch):InvestmentData.restore(task.book,epoch);
       message.textContent=task.mode==='clear'?'正在清空并同步…':'正在恢复并同步…';
@@ -4963,7 +5130,7 @@ const Ledger = (() => {
   }
   // Past fills describe positions already in the opening snapshot. Use their
   // cash flows only when the user confirms the entire pre-opening history.
-  function pastFlows(book) {
+  function pastDays(book) {
     if (!book.past?.length) return null;
     const quantities = {}, days = new Map();
     for (const fill of book.past) {
@@ -4980,6 +5147,11 @@ const Ledger = (() => {
     }
     const opening = Object.fromEntries(book.positions.map(row=>[row.id,row.quantity]));
     if (changes(opening,quantities,()=>0).length) return null;
+    return days;
+  }
+  function pastFlows(book) {
+    const days = pastDays(book);
+    if (!days) return null;
     const flows = [...days.values()].map(day=>day.flow);
     return {invested:flows.reduce((n,x)=>n+Math.max(0,x),0),netPaid:flows.reduce((n,x)=>n+x,0)};
   }
@@ -4995,7 +5167,372 @@ const Ledger = (() => {
     const profit = value - netPaid;
     return {value, invested, netPaid, profit, rate:invested > 0 ? profit / invested : null};
   }
-  return {changes,net,open,append,summary,pastFlows};
+  // A partial window starts with the previous close, excluding gains already
+  // earned before the window. Use the same allocation rules as the full ledger.
+  function byAsset(book, price, from = '', openingValues = {}) {
+    const rows = new Map();
+    function row(id) {
+      if (!rows.has(id)) rows.set(id, {id, quantity:0, invested:0, proceeds:0, value:0, estimated:false});
+      return rows.get(id);
+    }
+    for (const {id,quantity,price:current} of changes({},book.holdings,price)) {
+      Object.assign(row(id), {quantity, value:quantity * current});
+    }
+    function record(id, flow) {
+      const asset = row(id);
+      if (flow > 0 && asset.invested != null) asset.invested += flow;
+      if (flow < 0 && asset.proceeds != null) asset.proceeds -= flow;
+    }
+    // Only the signed total is known for opening costs and manual adjustments.
+    // Split the difference from the recorded prices by absolute trade value so
+    // a cash-neutral rebalance still retains both its buy and its sell.
+    let unassigned = false;
+    function allocate(trades, flow, manual) {
+      if (!trades?.length) {
+        if (flow) unassigned = true;
+        return;
+      }
+      const reference = net(trades);
+      const difference = flow - reference;
+      const split = trades.length > 1 && (manual || difference !== 0);
+      const gross = trades.reduce((sum,t) => sum + Math.abs(t.quantity * t.price), 0);
+      const mixed = trades.some(t => t.quantity > 0) && trades.some(t => t.quantity < 0);
+      // Do not let a large correction turn a sale into a purchase or vice versa.
+      const missing = flow == null || (split && trades.some(t => !t.price)) ||
+        (mixed ? Math.abs(difference) >= gross : trades[0].quantity * flow < 0);
+      for (const {id,quantity,price} of trades) {
+        if (missing) {
+          row(id)[quantity > 0 ? 'invested' : 'proceeds'] = null;
+          continue;
+        }
+        const amount = quantity * price;
+        if (split) {
+          row(id).estimated = true;
+          const weight = Math.abs(amount) / gross;
+          record(id, mixed ? amount + difference * weight : flow * weight);
+        } else {
+          record(id, trades.length === 1 ? flow : amount);
+        }
+      }
+    }
+    for (const [id,value] of Object.entries(openingValues)) row(id).invested = value;
+    if (book.usePast && pastFlows(book)) {
+      for (const fill of book.past) if (!from || fill.date >= from) record(fill.id,fill.flow);
+    } else if (!from || book.date >= from) {
+      allocate(book.positions,book.cost,true);
+    }
+    for (const entry of book.entries) {
+      if (!from || entry.date >= from) allocate(entry.trades,entry.flow,entry.kind === '股数核对');
+    }
+    for (const asset of rows.values()) {
+      if (unassigned) asset.invested = asset.proceeds = null;
+      asset.incomplete = asset.invested == null || asset.proceeds == null;
+      asset.profit = asset.incomplete ? null : asset.value + asset.proceeds - asset.invested;
+      asset.rate = !asset.incomplete && asset.invested > 0 ? asset.profit / asset.invested : null;
+    }
+    return [...rows.values()].sort((a,b) => b.value - a.value || a.id.localeCompare(b.id));
+  }
+  function rangeStart(end, range) {
+    if (range === 'ytd') return end.slice(0,4) + '-01-01';
+    const months = {month:1, quarter:3, year:12}[range];
+    if (!months) return '';
+    const [y,m,d] = end.split('-').map(Number);
+    const last = new Date(Date.UTC(y,m-months,0)).getUTCDate();
+    return new Date(Date.UTC(y,m-1-months,Math.min(d,last))).toISOString().slice(0,10);
+  }
+
+  // Replay dated quantities, not today's holdings. Cash totals use summary's
+  // convention: net each backfill day, then each confirmed operation separately.
+  function history(book, {dates,priceAt,currentPrice}, range = 'all') {
+    const past = book.usePast && pastDays(book);
+    const days = past || new Map();
+    if (past) for (const day of days.values()) day.invested = Math.max(0,day.flow);
+    const unknownCost = !past && book.cost == null;
+    const incomplete = {error:'成交明细与持仓无法核对，暂时不能还原历史。请检查期初股数和买卖记录。'};
+    function add(date,trades,flow,priceDate) {
+      const day = days.get(date) || {flow:0,invested:0,shares:{}};
+      day.flow += flow;
+      day.invested += Math.max(0,flow);
+      for (const {id,quantity,price} of trades) {
+        day.shares[id] = (day.shares[id] || 0) + quantity;
+        // A saved midweek quote can be newer than the prior weekly close.
+        if (priceDate && priceDate<=date && price>0) {
+          day.quotes ??= {};
+          if (!day.quotes[id] || priceDate>=day.quotes[id].date) day.quotes[id]={date:priceDate,price};
+        }
+      }
+      days.set(date,day);
+    }
+    if (!past) add(book.date,book.positions,book.cost ?? 0,book.priceDate);
+    for (const entry of book.entries) {
+      if (!entry.date || entry.date < book.date || (!entry.trades?.length && entry.flow)) return incomplete;
+      add(entry.date,entry.trades || [],entry.flow,entry.priceDate);
+    }
+    const events = [...days.keys()].sort();
+    const end = [dates.at(-1)||book.date,book.date,events.at(-1)].sort().at(-1);
+    const from = [events[0],rangeStart(end,range)].sort().at(-1);
+    const timeline = new Set([from,end,...events,...dates.filter(date=>date>=events[0])]);
+    const quantities = {}, quotes = {}, points = [];
+    let invested = 0, paid = 0, week = -1, openingValues = {}, openingProfit = unknownCost ? null : 0;
+    // Use the last available price on or before each date. The terminal
+    // valuation shares the ledger's current FX setting and rounded quantities.
+    for (const date of [...timeline].sort()) {
+      const day = days.get(date);
+      if (day) {
+        invested += day.invested;
+        paid += day.flow;
+        for (const [id,quote] of Object.entries(day.quotes || {})) {
+          if (!quotes[id] || quote.date>=quotes[id].date) quotes[id]=quote;
+        }
+        for (const [id,change] of Object.entries(day.shares)) {
+          const amount = (quantities[id] || 0) + change;
+          if (amount < -1e-8) return incomplete;
+          if (Math.abs(amount)<1e-9) delete quantities[id];
+          else quantities[id] = amount;
+        }
+      }
+      while (week+1 < dates.length && dates[week+1] <= date) week++;
+      const values = {};
+      let value = 0;
+      for (const [id,qty] of Object.entries(quantities)) {
+        let quote = week < 0 ? null : priceAt(id,week);
+        if (quotes[id] && (week<0 || quotes[id].date>dates[week])) quote = quotes[id].price;
+        if (date===end) quote = currentPrice(id);
+        values[id] = Number.isFinite(quote) && quote > 0 ? +qty.toFixed(8) * quote : null;
+        if (values[id] == null) value = null;
+        else if (value != null) value += values[id];
+      }
+      // When both ends are observable, their difference cancels an unknown
+      // opening cost. Cumulative amounts still require the actual basis.
+      const balance = value == null ? null : value - paid;
+      if (date < from) {
+        openingValues = values;
+        openingProfit = balance;
+      } else {
+        points.push({date, value, invested:unknownCost ? null : invested,
+          netPaid:unknownCost ? null : paid, profit:unknownCost ? null : balance});
+      }
+    }
+    if (changes(quantities,book.holdings,()=>0).length) return incomplete;
+    const contributions = byAsset(book,currentPrice,from,openingValues)
+      .sort((a,b) => Number(a.incomplete)-Number(b.incomplete) || b.profit-a.profit || a.id.localeCompare(b.id));
+    const last = points.at(-1);
+    const intervalProfit = openingProfit == null || last.value == null ? null : last.value - paid - openingProfit;
+    return {points,contributions,intervalProfit,from,end,unknownCost};
+  }
+  return {changes,net,open,append,summary,pastFlows,byAsset,history};
+})();
+
+</script>
+<script>
+// The two plots share a calendar axis and cursor. All values come from the
+// confirmed ledger; changing a chart window never edits the record filters.
+const LedgerCharts = (() => {
+  let range = 'all', data, views = [], expanded = false;
+  const tone = n => n >= .005 ? 'pos' : n <= -.005 ? 'neg' : '';
+  const signed = n => (n >= .005 ? '+' : '') + formatLedgerMoney(n);
+  const day = 86400000;
+
+  function setProfit(selector,n) {
+    const el = $(selector);
+    el.className = tone(n);
+    el.textContent = signed(n);
+  }
+  function showPoint(index) {
+    if (!data) return;
+    const point = data.points[index];
+    for (const el of document.querySelectorAll('.ledger-cursor-date')) el.textContent = point.date;
+    $('#ledgerChartValue').textContent = formatLedgerMoney(point.value);
+    $('#ledgerChartPaid').textContent = formatLedgerMoney(point.invested);
+    $('#ledgerChartNet').textContent = formatLedgerMoney(point.netPaid);
+    setProfit('#ledgerChartProfit',point.profit);
+    for (const view of views) view.show(index,point);
+  }
+
+  // Use calendar distances (a midweek trade is not another whole week).
+  // Keep missing prices as gaps, and draw contributions to principal as steps.
+  function plot(el,fields) {
+    const points = data.points, last = points.length-1;
+    const values = points.flatMap(p=>fields.map(f=>p[f])).filter(Number.isFinite);
+    el.replaceChildren();
+    el.tabIndex = values.length ? 0 : -1;
+    if (!values.length) {
+      el.removeAttribute('role');
+      for (const name of ['aria-valuemin','aria-valuemax','aria-valuenow','aria-valuetext']) el.removeAttribute(name);
+      el.textContent = data.unknownCost ? '填写期初成本或启用完整历史成交后可查看收益。' : '此期间没有可用估值。';
+      return;
+    }
+    el.setAttribute('role','slider');
+    el.setAttribute('aria-valuemin','1');
+    el.setAttribute('aria-valuemax',String(points.length));
+    const w=el.clientWidth, h=el.clientHeight, top=12, bottom=h-30;
+    const lo=Math.min(...values),hi=Math.max(...values);
+    // A focused scale makes short windows readable even for a mature account.
+    const pad=Math.max((hi-lo)*.08,Math.max(Math.abs(lo),Math.abs(hi))*.005,.02);
+    const low=lo>=0 ? Math.max(0,lo-pad) : lo-pad;
+    const high=hi<=0 ? Math.min(0,hi+pad) : hi+pad;
+    const rough=(high-low || .04)/4, unit=10**Math.floor(Math.log10(rough));
+    const step=Math.max(.01,([1,2,2.5,5,10].find(n=>n*unit>=rough)||10)*unit);
+    const min=Math.floor(low/step)*step, max=Math.ceil(high/step)*step || (min===0 ? step*4 : 0);
+    const y=v=>bottom-(v-min)/(max-min)*(bottom-top);
+    const labels=[];
+    for(let i=0;i<=Math.round((max-min)/step);i++) {
+      const v=min+i*step, text=step>=10000 && v!==0 ? +(v/10000).toFixed(2)+'万' : (+v.toFixed(3)).toLocaleString('en-US');
+      labels.push({v,text});
+    }
+    const left=Math.max(...labels.map(l=>l.text.length))*7+15, right=w-8;
+    const start=Date.parse(data.from), span=Date.parse(data.end)-start;
+    const x=t=>span ? left+(right-left)*(t-start)/span : (left+right)/2;
+    const xs=points.map(p=>x(Date.parse(p.date)));
+    const grid=labels.map(({v,text})=>`<path class="lc-grid ${Math.abs(v)<.001?'lc-zero':''}" d="M${left} ${y(v)}H${right}"/>
+      <text x="${left-9}" y="${y(v)+4}" text-anchor="end">${text}</text>`).join('');
+    const intervals=span ? Math.max(1,Math.min(5,Math.floor((right-left)/90),span/day)) : 0;
+    let axis='';
+    for(let i=0;i<=intervals;i++) {
+      const t=start+Math.round(span/day*i/(intervals||1))*day;
+      const iso=new Date(t).toISOString().slice(0,10);
+      const text=span>=365*day ? iso.slice(0,7) : iso.slice(5).replace('-','/');
+      const anchor=!span?'middle':!i?'start':i===intervals?'end':'middle';
+      axis+=`<text x="${x(t)}" y="${h-7}" text-anchor="${anchor}">${text}</text>`;
+    }
+    const curves=fields.map(field=>{
+      let d='', connected=false;
+      const dots=[];
+      points.forEach((p,i)=>{
+        if (!Number.isFinite(p[field])) {connected=false;return;}
+        const X=xs[i].toFixed(2), Y=y(p[field]).toFixed(2);
+        d+=!connected ? 'M'+X+' '+Y : field==='invested' ? 'H'+X+'V'+Y : 'L'+X+' '+Y;
+        if (points.length<=12 || (!connected && !Number.isFinite(points[i+1]?.[field]))) {
+          dots.push(`<circle cx="${X}" cy="${Y}" r="2.3"/>`);
+        }
+        connected=true;
+      });
+      return `<g class="lc-${field}"><path class="lc-line" d="${d}"/>${dots.join('')}</g>`;
+    }).reverse().join('');
+    const zero=Math.min(h,Math.max(0,y(0)));
+    const marks=fields[0]==='profit' ?
+      `<defs><clipPath id="lcLoss"><rect y="${zero}" width="${w}" height="${h}"/></clipPath></defs>
+       <g class="pos">${curves}</g><g class="neg" clip-path="url(#lcLoss)">${curves}</g>` : curves;
+    el.innerHTML=`<svg aria-hidden="true" viewBox="0 0 ${w} ${h}">${grid}${axis}${marks}
+      <g class="lc-cursor"><path d="M0 ${top}V${bottom}"/>${fields.map(f=>`<circle class="lc-${f}" r="4.3"/>`).join('')}</g></svg>`;
+    const cursor=el.querySelector('.lc-cursor'), circles=cursor.querySelectorAll('circle');
+    return {
+      el, xs,
+      show(i,p) {
+        el.setAttribute('aria-valuenow',String(i+1));
+        el.setAttribute('aria-valuetext',p.date+' '+(fields[0]==='profit' ? '累计收益 '+signed(p.profit)+'，净投入 '+formatLedgerMoney(p.netPaid) :
+          '总市值 '+formatLedgerMoney(p.value)+'，累计投入 '+formatLedgerMoney(p.invested)));
+        cursor.setAttribute('transform','translate('+xs[i]+' 0)');
+        cursor.classList.toggle('is-latest',i===last);
+        circles.forEach((c,k)=>{
+          const v=p[fields[k]];
+          c.style.display=Number.isFinite(v)?'':'none';
+          if (Number.isFinite(v)) c.setAttribute('cy',y(v));
+          if (fields[k]==='profit') c.setAttribute('class',tone(v));
+        });
+      }
+    };
+  }
+  function draw() {
+    if (!data || !$('#ledgerGrowth').clientWidth) return;
+    views=[plot($('#ledgerGrowth'),['value','invested']),plot($('#ledgerProfitPlot'),['profit'])].filter(Boolean);
+    showPoint(data.points.length-1);
+  }
+  function contributions() {
+    const rows=data.contributions, max=Math.max(.01,...rows.map(r=>Math.abs(r.profit||0)));
+    const ranked=rows.filter(r=>!r.incomplete);
+    const limited=rows.length>8 && !expanded;
+    const shown=limited && ranked.length>6 ? [...ranked.slice(0,3),...ranked.slice(-3)] : limited ? rows.slice(0,6) : rows;
+    $('#ledgerContributors').innerHTML=shown.map(r=>{
+      const pct=Math.abs(r.profit||0)/max*50;
+      return `<li class="${tone(r.profit)}">
+        <div><b>${esc(r.id)}</b><span>${esc(A[r.id]?.cn||'')}</span></div>
+        <div class="ledger-bar" aria-hidden="true"><i style="width:${pct}%;${r.profit<0?'right':'left'}:50%"></i></div>
+        <strong>${signed(r.profit)}</strong></li>`;
+    }).join('');
+    const more=$('#ledgerMoreContributors');
+    more.hidden=rows.length<=8;
+    more.setAttribute('aria-expanded',String(expanded));
+    more.textContent=limited ? '查看全部 '+rows.length+' 个标的' : '收起';
+    setProfit('#ledgerIntervalProfit',data.intervalProfit);
+    const note=$('#ledgerContributionNote');
+    note.textContent=[
+      !rows.length && '此期间没有持仓或成交。',
+      limited && (ranked.length>6 ? '仅显示排名最前和最后的各 3 个标的。' : '仅显示前 6 个标的。'),
+      rows.some(r=>r.estimated) && '部分金额按参考市值或成交额分摊。',
+      rows.some(r=>r.incomplete) && '缺少成本或报价的标的显示为「—」。'
+    ].filter(Boolean).join('');
+    note.hidden=!note.textContent;
+  }
+  function render(book) {
+    const panel=$('#ledgerCharts'), body=$('#ledgerChartBody'), message=$('#ledgerChartMessage');
+    const hasData=book && (book.positions.length || book.entries.some(e=>e.trades?.length) || book.usePast);
+    data=null; views=[];
+    panel.hidden=!hasData;
+    if (hasData) {
+      const result=Ledger.history(book,{
+        dates:D.dates,
+        priceAt:(id,i)=> {
+          const asset=D.assets[id];
+          if (!asset || D.dates[i]<asset.actualFirst || (asset.spliceWeek && D.dates[i]<asset.spliceWeek)) return null;
+          return P(id,i);
+        },
+        currentPrice:px
+      },range);
+      message.textContent=result.error||'';
+      message.hidden=!result.error;
+      if (!result.error) data=result;
+    }
+    body.hidden=$('#ledgerRange').hidden=!data;
+    $('#ledgerChartPeriod').textContent=data ? (data.from===data.end ? data.end : data.from+' 至 '+data.end)+' · USD' : '';
+    if (!data) {
+      for (const id of ['ledgerGrowth','ledgerProfitPlot','ledgerContributors','ledgerChartValue','ledgerChartPaid','ledgerChartProfit','ledgerChartNet','ledgerIntervalProfit']) {
+        $('#'+id).replaceChildren();
+      }
+      return;
+    }
+    const note=$('#ledgerChartNote');
+    note.textContent=[
+      data.points.length===1 && '当前只有一个估值日，新增行情或成交后将显示连线。',
+      data.unknownCost && '期初成本待填写，累计投入和累计收益暂不可用。',
+      data.points.some(p=>p.value==null) && '缺少历史报价的日期已留空。',
+      S.fxManual && '期末人民币持仓按手动汇率折算，历史使用当周汇率。'
+    ].filter(Boolean).join('');
+    note.hidden=!note.textContent;
+    contributions();
+    draw();
+  }
+  function bind() {
+    segBind('#ledgerRange',button=>{
+      range=button.dataset.v;
+      expanded=false;
+      if (data) render(S.ledger);
+    });
+    $('#ledgerMoreContributors').onclick=()=>{ expanded=!expanded; contributions(); };
+    for (const el of document.querySelectorAll('.ledger-plot')) {
+      const inspect=event=>{
+        const view=views.find(v=>v.el===el);
+        if (!view) return;
+        const x=event.clientX-el.getBoundingClientRect().left;
+        const index=view.xs.reduce((best,v,i)=>Math.abs(v-x)<Math.abs(view.xs[best]-x)?i:best,0);
+        showPoint(index);
+      };
+      el.onpointerdown=inspect;
+      el.onpointermove=inspect;
+      el.onpointerleave=e=>{if (data && e.pointerType==='mouse') showPoint(data.points.length-1);};
+      el.onblur=()=>{if (data) showPoint(data.points.length-1);};
+      el.onkeydown=event=>{
+        if (!data) return;
+        const i=Number(el.getAttribute('aria-valuenow'))-1, last=data.points.length-1;
+        const next={ArrowLeft:i-1,ArrowDown:i-1,ArrowRight:i+1,ArrowUp:i+1,Home:0,End:last}[event.key];
+        if (next==null) return;
+        event.preventDefault();
+        showPoint(Math.min(last,Math.max(0,next)));
+      };
+    }
+    new ResizeObserver(draw).observe($('#ledgerGrowth'));
+  }
+  return {bind,render};
 })();
 
 </script>
@@ -5034,11 +5571,32 @@ function ledgerHistoryRow(row) {
   if (row.type === 'past') return '<details class="ledger-row"><summary><span>'+esc(row.date)+'</span><b>'+esc(value.id)+' · '+(value.quantity>0?'买入':'卖出')+'</b><span>'+formatLedgerMoney(Math.abs(value.flow))+'</span></summary><p class="small muted">手动补录 · '+Math.abs(value.quantity)+' 股 · 含费用 <button class="linkbtn" type="button" data-remove-fill="'+esc(value.key)+'">删除这条补录</button></p></details>';
   return '<div class="ledger-row"><b>'+esc(row.date)+'　旧版操作记录</b><p class="small muted">'+esc(value.note || '已核对持仓')+' 旧版没有保留逐笔金额，此项仅供查阅。</p></div>';
 }
+function renderAssetReturns(book) {
+  const rows = book ? Ledger.byAsset(book,px) : [];
+  $('#ledgerAssets').hidden = !rows.length;
+  $('#ledgerAssetRows').innerHTML = rows.map(({id,quantity,invested,proceeds,value,profit,rate,estimated}) => {
+    const tone = profit >= .005 ? 'pos' : profit <= -.005 ? 'neg' : '';
+    const status = [!quantity && '已清仓', estimated && '估算'].filter(Boolean).join(' · ');
+    return `<tr>
+      <td><div class="tk">${A[id] ? assetLogo(id) : ''}<div><b>${esc(id)}</b>${status ? ' <span class="chip">'+status+'</span>' : ''}<span>${esc(A[id]?.cn || '')}</span></div></div></td>
+      <td class="r" data-label="累计买入">${formatLedgerMoney(invested)}</td>
+      <td class="r" data-label="累计卖出">${formatLedgerMoney(proceeds)}</td>
+      <td class="r" data-label="当前市值">${formatLedgerMoney(value)}</td>
+      <td class="r asset-profit ${tone}">${profit >= .005 ? '+' : ''}${formatLedgerMoney(profit)}</td>
+      <td class="r asset-rate ${tone}">${Number.isFinite(rate) ? fmtPct(rate,2,true) : '—'}</td>
+    </tr>`;
+  }).join('');
+  $('#ledgerAssetEstimate').hidden = !rows.some(row => row.estimated);
+  $('#ledgerAssetMissing').hidden = !rows.some(row => row.incomplete);
+}
 function renderLedger() {
   const book = S.ledger;
   const changed = !!book && !S.holdingsExample && holdingChanges().length > 0;
   const real = !S.holdingsExample;
-  const totals = book && !changed && real ? Ledger.summary(book, px) : {};
+  const confirmed = !changed && real ? book : null;
+  const totals = confirmed ? Ledger.summary(confirmed, px) : {};
+  LedgerCharts.render(confirmed);
+  renderAssetReturns(confirmed);
   $('#ledgerProfit').textContent = formatLedgerMoney(totals.profit);
   $('#ledgerRate').textContent = Number.isFinite(totals.rate) ? fmtPct(totals.rate,2,true) : '—';
   $('#ledgerInvested').textContent = formatLedgerMoney(totals.invested);
@@ -5050,7 +5608,7 @@ function renderLedger() {
   $('#ledgerAdjust').hidden = !changed;
   $('#ledgerInfo').textContent = !real ? '当前显示示例持仓。请在「本月计划」填入你的实际股数后开始记账。' :
     changed ? '当前股数和账本有差异。请核对这次变动的金额，再查看收益。' :
-    !book ? '可以从现有持仓开始，也可以在确认第一笔真实操作时自动建账。' :
+    !book ? '从现有持仓开始记账，或确认第一笔真实操作后，就能查看资产变化和收益贡献。' :
     book.usePast ? '' :
     book.cost == null ? '' : window.privateAccount?.sync ? '已确认的买卖会计入共享账本。' : '按清单确认后的买卖会保存在这个浏览器。';
   $('#ledgerInfo').hidden = !$('#ledgerInfo').textContent;
@@ -5084,6 +5642,7 @@ function saveLedgerChange(previous) {
   return false;
 }
 function bindLedger() {
+  LedgerCharts.bind();
   const form = $('#ledgerForm'), amount = $('#ledgerAmount');
   for (const id of ['#ledgerFrom','#ledgerTo']) $(id).onchange = () => { ledgerPageNumber=1; renderLedger(); };
   $('#ledgerClearDates').onclick = () => { $('#ledgerFrom').value=''; $('#ledgerTo').value=''; ledgerPageNumber=1; renderLedger(); };

@@ -26,6 +26,7 @@ const page = read('src.html')
   .replace('<script src="investment-book.js"></script>', () => '<script>\n' + read('investment-book.js').replace('export const InvestmentData','const InvestmentData') + '\n</script>')
   .replace('<script src="investment-data-ui.js"></script>', () => '<script>\n' + read('investment-data-ui.js') + '\n</script>')
   .replace('<script src="ledger.js"></script>', () => '<script>\n' + read('ledger.js') + '\n</script>')
+  .replace('<script src="ledger-charts.js"></script>', () => '<script>\n' + read('ledger-charts.js') + '\n</script>')
   .replace('<script src="ledger-ui.js"></script>', () => '<script>\n' + read('ledger-ui.js') + '\n</script>')
   .replace('<script src="ai.js"></script>', () => '<script>\n' + read('ai.js') + '\n</script>');
 fs.writeFileSync(new URL('heng.html', app), page);

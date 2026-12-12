@@ -32,11 +32,32 @@ function ledgerHistoryRow(row) {
   if (row.type === 'past') return '<details class="ledger-row"><summary><span>'+esc(row.date)+'</span><b>'+esc(value.id)+' · '+(value.quantity>0?'买入':'卖出')+'</b><span>'+formatLedgerMoney(Math.abs(value.flow))+'</span></summary><p class="small muted">手动补录 · '+Math.abs(value.quantity)+' 股 · 含费用 <button class="linkbtn" type="button" data-remove-fill="'+esc(value.key)+'">删除这条补录</button></p></details>';
   return '<div class="ledger-row"><b>'+esc(row.date)+'　旧版操作记录</b><p class="small muted">'+esc(value.note || '已核对持仓')+' 旧版没有保留逐笔金额，此项仅供查阅。</p></div>';
 }
+function renderAssetReturns(book) {
+  const rows = book ? Ledger.byAsset(book,px) : [];
+  $('#ledgerAssets').hidden = !rows.length;
+  $('#ledgerAssetRows').innerHTML = rows.map(({id,quantity,invested,proceeds,value,profit,rate,estimated}) => {
+    const tone = profit >= .005 ? 'pos' : profit <= -.005 ? 'neg' : '';
+    const status = [!quantity && '已清仓', estimated && '估算'].filter(Boolean).join(' · ');
+    return `<tr>
+      <td><div class="tk">${A[id] ? assetLogo(id) : ''}<div><b>${esc(id)}</b>${status ? ' <span class="chip">'+status+'</span>' : ''}<span>${esc(A[id]?.cn || '')}</span></div></div></td>
+      <td class="r" data-label="累计买入">${formatLedgerMoney(invested)}</td>
+      <td class="r" data-label="累计卖出">${formatLedgerMoney(proceeds)}</td>
+      <td class="r" data-label="当前市值">${formatLedgerMoney(value)}</td>
+      <td class="r asset-profit ${tone}">${profit >= .005 ? '+' : ''}${formatLedgerMoney(profit)}</td>
+      <td class="r asset-rate ${tone}">${Number.isFinite(rate) ? fmtPct(rate,2,true) : '—'}</td>
+    </tr>`;
+  }).join('');
+  $('#ledgerAssetEstimate').hidden = !rows.some(row => row.estimated);
+  $('#ledgerAssetMissing').hidden = !rows.some(row => row.incomplete);
+}
 function renderLedger() {
   const book = S.ledger;
   const changed = !!book && !S.holdingsExample && holdingChanges().length > 0;
   const real = !S.holdingsExample;
-  const totals = book && !changed && real ? Ledger.summary(book, px) : {};
+  const confirmed = !changed && real ? book : null;
+  const totals = confirmed ? Ledger.summary(confirmed, px) : {};
+  LedgerCharts.render(confirmed);
+  renderAssetReturns(confirmed);
   $('#ledgerProfit').textContent = formatLedgerMoney(totals.profit);
   $('#ledgerRate').textContent = Number.isFinite(totals.rate) ? fmtPct(totals.rate,2,true) : '—';
   $('#ledgerInvested').textContent = formatLedgerMoney(totals.invested);
@@ -48,7 +69,7 @@ function renderLedger() {
   $('#ledgerAdjust').hidden = !changed;
   $('#ledgerInfo').textContent = !real ? '当前显示示例持仓。请在「本月计划」填入你的实际股数后开始记账。' :
     changed ? '当前股数和账本有差异。请核对这次变动的金额，再查看收益。' :
-    !book ? '可以从现有持仓开始，也可以在确认第一笔真实操作时自动建账。' :
+    !book ? '从现有持仓开始记账，或确认第一笔真实操作后，就能查看资产变化和收益贡献。' :
     book.usePast ? '' :
     book.cost == null ? '' : window.privateAccount?.sync ? '已确认的买卖会计入共享账本。' : '按清单确认后的买卖会保存在这个浏览器。';
   $('#ledgerInfo').hidden = !$('#ledgerInfo').textContent;
@@ -82,6 +103,7 @@ function saveLedgerChange(previous) {
   return false;
 }
 function bindLedger() {
+  LedgerCharts.bind();
   const form = $('#ledgerForm'), amount = $('#ledgerAmount');
   for (const id of ['#ledgerFrom','#ledgerTo']) $(id).onchange = () => { ledgerPageNumber=1; renderLedger(); };
   $('#ledgerClearDates').onclick = () => { $('#ledgerFrom').value=''; $('#ledgerTo').value=''; ledgerPageNumber=1; renderLedger(); };
