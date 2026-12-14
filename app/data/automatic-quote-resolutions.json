@@ -1662,6 +1662,90 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "A500",
+      "date": "2026-12-14",
+      "currency": "CNY",
+      "basisThrough": "2026-12-14",
+      "reviewedAt": "2026-12-14T23:04:07.464Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 1.031,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 1.031000018119812,
+        "high": 1.0390000343322754,
+        "low": 1.0269999504089355,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 1.031,
+        "high": 1.039,
+        "low": 1.027,
+        "close": 1.031
+      },
+      "acceptedClose": 1.031,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/512050.SS?period1=946684800&period2=1797375845&interval=1d&events=div%2Csplit",
+          "ticker": "512050.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": null,
+          "bar": {
+            "open": 1.031000018119812,
+            "high": 1.0390000343322754,
+            "low": 1.0269999504089355,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 1.031000018119812,
+            "high": 1.0390000343322754,
+            "low": 1.0269999504089355,
+            "close": null
+          },
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "ef1954a5e4f1549e739e635dd735db4c6cf2877f2edcdc58fb93b41f9a08988c"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=sh512050%2Cday%2C2026-12-09%2C2026-12-14%2C640&_=1797289447464-A500-0",
+          "ticker": "512050.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": 1.031,
+          "bar": {
+            "open": 1.031,
+            "high": 1.039,
+            "low": 1.027,
+            "close": 1.031
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "65ce39c2c2788c81a36cdee0a48d00440762297a8bb4d6b30d91f6ed985e2d4b"
+        },
+        {
+          "name": "Eastmoney",
+          "url": "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=1.512050&klt=101&fqt=0&beg=20261209&end=20261214&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56&_=1797289447464-A500-0",
+          "ticker": "512050.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": 1.031,
+          "bar": {
+            "open": 1.031,
+            "high": 1.039,
+            "low": 1.027,
+            "close": 1.031
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "3a0c7ffaee2aaf2d3e9ac64e4527387aa1602f977662bb3979dedef7c2a1167d"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "AAPL",
       "date": "2026-11-17",
       "currency": "USD",
@@ -6920,6 +7004,90 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "BANK",
+      "date": "2026-12-14",
+      "currency": "CNY",
+      "basisThrough": "2026-12-14",
+      "reviewedAt": "2026-12-14T23:04:07.464Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 0.896,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 0.8989999890327454,
+        "high": 0.902999997138977,
+        "low": 0.8880000114440918,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 0.899,
+        "high": 0.903,
+        "low": 0.888,
+        "close": 0.896
+      },
+      "acceptedClose": 0.896,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/512800.SS?period1=946684800&period2=1797375845&interval=1d&events=div%2Csplit",
+          "ticker": "512800.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": null,
+          "bar": {
+            "open": 0.8989999890327454,
+            "high": 0.902999997138977,
+            "low": 0.8880000114440918,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 0.8989999890327454,
+            "high": 0.902999997138977,
+            "low": 0.8880000114440918,
+            "close": null
+          },
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "0793c3a13db6574574bd51511d3c77856769e714d8d3b74c1d47971e29cced87"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=sh512800%2Cday%2C2026-12-09%2C2026-12-14%2C640&_=1797289447464-BANK-0",
+          "ticker": "512800.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": 0.896,
+          "bar": {
+            "open": 0.899,
+            "high": 0.903,
+            "low": 0.888,
+            "close": 0.896
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "55a1d406dcc352becf3f9b9615fb416d0e50d7c307ae9e40e158dc7b0d6d1623"
+        },
+        {
+          "name": "Eastmoney",
+          "url": "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=1.512800&klt=101&fqt=0&beg=20261209&end=20261214&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56&_=1797289447464-BANK-0",
+          "ticker": "512800.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": 0.896,
+          "bar": {
+            "open": 0.899,
+            "high": 0.903,
+            "low": 0.888,
+            "close": 0.896
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "e766542cd88ca788f59bbf265e8bf43c5f872662f8743a6920f145b1422b7f2b"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "BND",
       "date": "2026-11-17",
       "currency": "USD",
@@ -10586,6 +10754,90 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-11T22:34:02.026Z",
           "sha256": "80ccf06ba8d94d767cb1eb004910e944710d80b99bb9611d1d7bcbbcc660b594"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "CHINEXT",
+      "date": "2026-12-14",
+      "currency": "CNY",
+      "basisThrough": "2026-12-14",
+      "reviewedAt": "2026-12-14T23:04:07.464Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 2.34,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 2.299999952316284,
+        "high": 2.371000051498413,
+        "low": 2.319000005722046,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 2.357,
+        "high": 2.371,
+        "low": 2.319,
+        "close": 2.34
+      },
+      "acceptedClose": 2.34,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/159915.SZ?period1=946684800&period2=1797375846&interval=1d&events=div%2Csplit",
+          "ticker": "159915.SZ",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": null,
+          "bar": {
+            "open": 2.299999952316284,
+            "high": 2.371000051498413,
+            "low": 2.319000005722046,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 2.299999952316284,
+            "high": 2.371000051498413,
+            "low": 2.319000005722046,
+            "close": null
+          },
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "ec4cc4b678d81c44c64d9d87aabd75fa2d42260dc658b8b04847355339a6268c"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=sz159915%2Cday%2C2026-12-09%2C2026-12-14%2C640&_=1797289447464-CHINEXT-0",
+          "ticker": "159915.SZ",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": 2.34,
+          "bar": {
+            "open": 2.357,
+            "high": 2.371,
+            "low": 2.319,
+            "close": 2.34
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "a9fcdba328a7d68b071573b2abebf6950e571653a6141a1da3fd67d43ec9f8fc"
+        },
+        {
+          "name": "Eastmoney",
+          "url": "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=0.159915&klt=101&fqt=0&beg=20261209&end=20261214&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56&_=1797289447464-CHINEXT-0",
+          "ticker": "159915.SZ",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": 2.34,
+          "bar": {
+            "open": 2.357,
+            "high": 2.371,
+            "low": 2.319,
+            "close": 2.34
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "e84c356193886e8daa590cfc8a5c8763e803abca310e7722f83e0a5177aad66c"
         }
       ],
       "automatic": true,
@@ -15362,6 +15614,70 @@
       "finding": "Completed only a missing daily close using the dated Yahoo regular-session price and an independent close."
     },
     {
+      "id": "HSI",
+      "date": "2026-12-14",
+      "currency": "HKD",
+      "basisThrough": "2026-12-14",
+      "reviewedAt": "2026-12-14T23:04:07.464Z",
+      "action": "fill-primary",
+      "closeOnly": true,
+      "acceptedFields": {
+        "open": 22.540000915527344,
+        "high": 22.579999923706055,
+        "low": 22.420000076293945,
+        "close": 22.5
+      },
+      "acceptedClose": 22.5,
+      "originalPrimaryFields": {
+        "open": 22.540000915527344,
+        "high": 22.579999923706055,
+        "low": 22.420000076293945,
+        "close": null
+      },
+      "originalPrimaryClose": null,
+      "originalSecondarySource": "Tencent Finance",
+      "originalSecondaryClose": 22.5,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2800.HK?period1=946684800&period2=1797375846&interval=1d&events=div%2Csplit",
+          "ticker": "2800.HK",
+          "currency": "HKD",
+          "date": "2026-12-14",
+          "value": 22.5,
+          "bar": {
+            "open": 22.540000915527344,
+            "high": 22.579999923706055,
+            "low": 22.420000076293945,
+            "close": 22.5
+          },
+          "sessionTime": 1797235681,
+          "quoteKind": "regularMarketPrice",
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "2c2a8581fb5f1a1ad36c68b3e8cd0665663635cef21daf99379e2230544fc8fd"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=hk02800%2Cday%2C2026-12-09%2C2026-12-14%2C640&_=1797289447464-HSI-0",
+          "ticker": "2800.HK",
+          "currency": "HKD",
+          "date": "2026-12-14",
+          "value": 22.5,
+          "bar": {
+            "open": 22.54,
+            "high": 22.58,
+            "low": 22.42,
+            "close": 22.5
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "83dfe998270bb7d7239d3a9931dd607b3e0eac310e5bb28e07ba015cd6219b58"
+        }
+      ],
+      "automatic": true,
+      "finding": "Completed only a missing daily close using the dated Yahoo regular-session price and an independent close."
+    },
+    {
       "id": "HSTECH",
       "date": "2026-11-11",
       "currency": "HKD",
@@ -16976,6 +17292,70 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-11T22:34:02.026Z",
           "sha256": "7bce38ce57fc46f634b2ca79c06e74bb82330fa2bb1b0d2eeca98e0d0f931ad6"
+        }
+      ],
+      "automatic": true,
+      "finding": "Completed only a missing daily close using the dated Yahoo regular-session price and an independent close."
+    },
+    {
+      "id": "HSTECH",
+      "date": "2026-12-14",
+      "currency": "HKD",
+      "basisThrough": "2026-12-14",
+      "reviewedAt": "2026-12-14T23:04:07.464Z",
+      "action": "fill-primary",
+      "closeOnly": true,
+      "acceptedFields": {
+        "open": 3.5360000133514404,
+        "high": 3.5880000591278076,
+        "low": 3.5239999294281006,
+        "close": 3.556
+      },
+      "acceptedClose": 3.556,
+      "originalPrimaryFields": {
+        "open": 3.5360000133514404,
+        "high": 3.5880000591278076,
+        "low": 3.5239999294281006,
+        "close": null
+      },
+      "originalPrimaryClose": null,
+      "originalSecondarySource": "Tencent Finance",
+      "originalSecondaryClose": 3.556,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3033.HK?period1=946684800&period2=1797375846&interval=1d&events=div%2Csplit",
+          "ticker": "3033.HK",
+          "currency": "HKD",
+          "date": "2026-12-14",
+          "value": 3.556,
+          "bar": {
+            "open": 3.5360000133514404,
+            "high": 3.5880000591278076,
+            "low": 3.5239999294281006,
+            "close": 3.556
+          },
+          "sessionTime": 1797235681,
+          "quoteKind": "regularMarketPrice",
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "252a1728595b6f1577638ce0786bdfdb377e71d1c71b3c28640bd92db09e9d1d"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=hk03033%2Cday%2C2026-12-09%2C2026-12-14%2C640&_=1797289447464-HSTECH-0",
+          "ticker": "3033.HK",
+          "currency": "HKD",
+          "date": "2026-12-14",
+          "value": 3.556,
+          "bar": {
+            "open": 3.536,
+            "high": 3.588,
+            "low": 3.524,
+            "close": 3.556
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "18235e3eeb450488f9194afaadfb328cd9aa1ade38622d281da7d908353c214c"
         }
       ],
       "automatic": true,
@@ -25776,6 +26156,90 @@
       "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
     },
     {
+      "id": "SOEDIV",
+      "date": "2026-12-14",
+      "currency": "CNY",
+      "basisThrough": "2026-12-14",
+      "reviewedAt": "2026-12-14T23:04:07.464Z",
+      "action": "correct-primary",
+      "originalPrimaryClose": 1.295300006866455,
+      "originalSecondaryClose": 1.296,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 1.295300006866455,
+        "high": 1.295300006866455,
+        "low": 1.295300006866455,
+        "close": 1.295300006866455
+      },
+      "acceptedFields": {
+        "open": 1.289,
+        "high": 1.3,
+        "low": 1.282,
+        "close": 1.296
+      },
+      "acceptedClose": 1.296,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/561580.SS?period1=946684800&period2=1797375846&interval=1d&events=div%2Csplit",
+          "ticker": "561580.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": 1.295300006866455,
+          "bar": {
+            "open": 1.295300006866455,
+            "high": 1.295300006866455,
+            "low": 1.295300006866455,
+            "close": 1.295300006866455
+          },
+          "canonicalBar": {
+            "open": 1.295300006866455,
+            "high": 1.295300006866455,
+            "low": 1.295300006866455,
+            "close": 1.295300006866455
+          },
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "6845115e6db701270f7962ba18fb9408f2ccdf3bf28460947e61fdc2c4ddc601"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=sh561580%2Cday%2C2026-12-10%2C2026-12-14%2C640&_=1797289447464-SOEDIV-0",
+          "ticker": "561580.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": 1.296,
+          "bar": {
+            "open": 1.289,
+            "high": 1.3,
+            "low": 1.282,
+            "close": 1.296
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "26874423fac4b9dd977e84c27e7975216de677d755f18e4003759c627662e37b"
+        },
+        {
+          "name": "Eastmoney",
+          "url": "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=1.561580&klt=101&fqt=0&beg=20261210&end=20261214&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56&_=1797289447464-SOEDIV-0",
+          "ticker": "561580.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": 1.296,
+          "bar": {
+            "open": 1.289,
+            "high": 1.3,
+            "low": 1.282,
+            "close": 1.296
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "8528d0ca56bce3f64fb6feda7331a47492efe244363253ea4c21a9b4e4f2f194"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
       "id": "SOXX",
       "date": "2026-11-17",
       "currency": "USD",
@@ -30132,6 +30596,90 @@
           "splitFactor": 1,
           "checkedAt": "2026-12-11T22:34:02.026Z",
           "sha256": "f11f6f8d2b843ed0d035cbf15847fd82ab1e8e7b817f3027b392a50f0ab76eeb"
+        }
+      ],
+      "automatic": true,
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+    },
+    {
+      "id": "SSE",
+      "date": "2026-12-14",
+      "currency": "CNY",
+      "basisThrough": "2026-12-14",
+      "reviewedAt": "2026-12-14T23:04:07.464Z",
+      "action": "fill-primary",
+      "originalPrimaryClose": null,
+      "originalSecondaryClose": 3632.59,
+      "originalSecondarySource": "Tencent Finance",
+      "originalPrimaryFields": {
+        "open": 3630.064453125,
+        "high": 3648.410400390625,
+        "low": 3622.69970703125,
+        "close": null
+      },
+      "acceptedFields": {
+        "open": 3630.06,
+        "high": 3648.41,
+        "low": 3622.7,
+        "close": 3632.59
+      },
+      "acceptedClose": 3632.59,
+      "sources": [
+        {
+          "name": "Yahoo Finance",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/000001.SS?period1=946684800&period2=1797375845&interval=1d&events=div%2Csplit",
+          "ticker": "000001.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": null,
+          "bar": {
+            "open": 3630.064453125,
+            "high": 3648.410400390625,
+            "low": 3622.69970703125,
+            "close": null
+          },
+          "canonicalBar": {
+            "open": 3630.064453125,
+            "high": 3648.410400390625,
+            "low": 3622.69970703125,
+            "close": null
+          },
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "0722fe8d5729ac3a65ff9e4c43cb5841a799175f3724174f951dd50c3355f098"
+        },
+        {
+          "name": "Tencent Finance",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=sh000001%2Cday%2C2026-12-09%2C2026-12-14%2C640&_=1797289447464-SSE-0",
+          "ticker": "000001.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": 3632.59,
+          "bar": {
+            "open": 3630.06,
+            "high": 3648.41,
+            "low": 3622.7,
+            "close": 3632.59
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "0d3370279b9a878a3c3f35d7e6ee3df68e795603d423a6af33a37fce9df13fe8"
+        },
+        {
+          "name": "Eastmoney",
+          "url": "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=1.000001&klt=101&fqt=0&beg=20261209&end=20261214&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56&_=1797289447464-SSE-0",
+          "ticker": "000001.SS",
+          "currency": "CNY",
+          "date": "2026-12-14",
+          "value": 3632.59,
+          "bar": {
+            "open": 3630.06,
+            "high": 3648.41,
+            "low": 3622.7,
+            "close": 3632.59
+          },
+          "splitFactor": 1,
+          "checkedAt": "2026-12-14T23:04:07.464Z",
+          "sha256": "2bc8be9a213a2f197aa65691adf30d57f6fdfe481bfed158a299026ef580f003"
         }
       ],
       "automatic": true,
