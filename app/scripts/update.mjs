@@ -71,7 +71,9 @@ async function main() {
   let external=recovered.verification,newResolutions=recovered.newRecords.length;
   const historyFile=new URL('../data/historical-audit.json',import.meta.url);
   const previousAudit=fs.existsSync(historyFile)?JSON.parse(fs.readFileSync(historyFile,'utf8')):null;
-  let history=await auditHistory(next,{evidence,recentVerification:external,previousAudit});
+  const crossFile=new URL('../data/crosscheck.json',import.meta.url);
+  const previousVerification=fs.existsSync(crossFile)?JSON.parse(fs.readFileSync(crossFile,'utf8')):null;
+  let history=await auditHistory(next,{evidence,recentVerification:external,previousAudit,previousVerification});
   if(!history.failures.length&&history.unresolvedDisagreements){
     const resolved=await resolveHistoricalQuotes(history,{asOf:next.asOf,archive:automatic,manual,now});
     automatic=resolved.automatic;
@@ -85,7 +87,7 @@ async function main() {
     next=buildWeekly(RAW_DIR,{now});health=validateUpdate(next,prev,{now,verification:external});
     problems=health.problems;
     if(problems.length)throw Error('Post-recovery validation failed: '+problems.join('; '));
-    history=await auditHistory(next,{evidence,recentVerification:external,previousAudit});
+    history=await auditHistory(next,{evidence,recentVerification:external,previousAudit,previousVerification});
   }
   if(history.failures.length || history.unresolvedDisagreements)throw Error('Unreviewed historical price disagreement: '+JSON.stringify(history.failures.concat(history.results.filter(r=>r.unresolvedDifferences.length).map(r=>({id:r.id,differences:r.unresolvedDifferences})))));
   // A historical correction may never leave the published latest close out of
@@ -99,7 +101,7 @@ async function main() {
     history:{assets:history.assets,observations:history.observations,weeklyComparisons:history.weeklyComparisons,nonWeeklyDisagreements:history.nonWeeklyDisagreements,sourceDisagreements:history.sourceDisagreements,canonicalVsNasdaqDisagreements:history.canonicalVsNasdaqDisagreements,reviewedCases:history.reviewedCases,primaryCorrectionCases:history.primaryCorrectionCases,retainedPrimaryCases:history.retainedPrimaryCases,unresolvedDisagreements:history.unresolvedDisagreements},
     recovery:{restoredFactors,automaticResolutions:automatic.records.length,newResolutions,fallbackAssets:external.results.filter(result=>result.observations.some(row=>row.unavailableSource||(!/\.(SS|SZ|HK)$/.test(result.ticker)&&row.supportingSources.some(source=>source==='Tencent Finance'||source==='CNBC')))).map(result=>result.id),historyFallbackAssets:history.results.filter(result=>result.latestCloseSource).map(result=>result.id)},
     repairedBars:automatic.records.filter(record=>record.action==='fill-primary').length};
-  const html=new URL('../heng.html',import.meta.url),crossFile=new URL('../data/crosscheck.json',import.meta.url),validationFile=new URL('../data/validation.json',import.meta.url);
+  const html=new URL('../heng.html',import.meta.url),validationFile=new URL('../data/validation.json',import.meta.url);
   const adjustmentFile=new URL('../data/adjustment-check.json',import.meta.url);
   await withRollback([DATA_FILE,html,crossFile,validationFile,repairFile,historyFile,adjustmentFile,AUTOMATIC_FILE],async()=>{
     fs.writeFileSync(DATA_FILE,JSON.stringify(next));

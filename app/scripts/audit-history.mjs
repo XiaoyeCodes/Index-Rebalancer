@@ -10,11 +10,14 @@ import {nasdaqHistoryURL,requestJSON,requestQuoteResponse} from './quote-http.mj
 import {classifyDisagreement,loadResolutions} from './reconcile-history.mjs';
 
 function verifiedClose(recentVerification,id,ticker,date,price) {
-  const matches=recentVerification?.results?.find(result=>result.id===id&&result.ticker===ticker)?.observations.filter(r=>r.date===date);
+  const reports=recentVerification?.results?.filter(result=>result.id===id);
+  if(reports?.length!==1||reports[0].ticker!==ticker)return null;
+  const matches=reports[0].observations?.filter(r=>r.date===date);
   if(matches?.length!==1)return null;
   const row=matches[0];
   const sources=new Set(row?.supportingSources?.filter(name=>['Yahoo Finance','Nasdaq','Tencent Finance','CNBC'].includes(name)));
-  return row?.verified===true && sources.size>=2 && sources.has(row.source) && price>0 &&
+  return row?.verified===true && sources.size>=2 && sources.has(row.source) &&
+    [price,row.primary,row.secondary].every(value=>Number.isFinite(value)&&value>0) &&
     Math.abs(row.primary-price)<=.011 && Math.abs(row.secondary-row.primary)<=.011 ? row : null;
 }
 
@@ -26,9 +29,32 @@ function fingerprint(raw,primary,original,through) {
   return createHash('sha256').update(JSON.stringify([raw.meta.symbol,...rows.map(([date,price])=>[date,price,original.get(date)])])).digest('hex');
 }
 
-function extendVerifiedHistory(previous,{id,raw,data,primary,original,recentVerification}) {
-  if(!previous?.primaryHistorySha256 || previous.snapshotThrough>data.asOf || previous.unresolvedDifferences.length ||
-    previous.primaryHistorySha256!==fingerprint(raw,primary,original,previous.snapshotThrough))return null;
+// A regular-session fill can be quoted in decimal cents and the final Yahoo
+// daily bar in float32 (or vice versa). Only this exact pair is equivalent.
+function sameCloseEncoding(a,b) {
+  if(a===b)return true;
+  const decimal=Math.round(a*100)/100;
+  if(Math.round(b*100)/100!==decimal)return false;
+  return (a===decimal&&Math.fround(a)===b)||(b===decimal&&Math.fround(b)===a);
+}
+
+function extendVerifiedHistory(previous,{id,raw,data,primary,original,recentVerification,previousVerification}) {
+  if(!previous?.primaryHistorySha256 || previous.snapshotThrough>data.asOf || previous.unresolvedDifferences?.length!==0)return null;
+  const through=previous.snapshotThrough;
+  let encodingChange;
+  if(previous.primaryHistorySha256!==fingerprint(raw,primary,original,through)){
+    // Reconstruct only the last published close, using its actual saved proof.
+    // Both price columns must agree, and the entire old digest must match.
+    if(previousVerification?.asOf!==through||recentVerification?.asOf!==data.asOf)return null;
+    const price=primary.get(through);
+    const before=verifiedClose(previousVerification,id,raw.meta.symbol,through,price);
+    const after=verifiedClose(recentVerification,id,raw.meta.symbol,through,price);
+    if(!before||!after||original.get(through)!==price||before.primary===price||
+      !sameCloseEncoding(before.primary,price)||!sameCloseEncoding(after.primary,price))return null;
+    const priorPrimary=new Map(primary).set(through,before.primary),priorOriginal=new Map(original).set(through,before.primary);
+    if(fingerprint(raw,priorPrimary,priorOriginal,through)!==previous.primaryHistorySha256)return null;
+    encodingChange={date:through,previousClose:before.primary,close:price,previousSources:before.supportingSources,sources:after.supportingSources};
+  }
   const extensions=[...(previous.verifiedAfterAudit||[])];
   // Every intervening session, including those skipped by an earlier job,
   // must have its own independent closing-price evidence.
@@ -42,6 +68,7 @@ function extendVerifiedHistory(previous,{id,raw,data,primary,original,recentVeri
   const latest=verifiedClose(recentVerification,id,raw.meta.symbol,data.asOf,primary.get(data.asOf));
   if(!latest)return null;
   return {...previous,snapshotThrough:data.asOf,latestCloseSource:latest.source,reusedFullAudit:true,
+    ...(encodingChange?{closeEncodingChanges:[...(previous.closeEncodingChanges||[]),encodingChange]}:{}),
     verifiedAfterAudit:extensions,primaryHistorySha256:fingerprint(raw,primary,original,data.asOf)};
 }
 
@@ -86,7 +113,7 @@ function auditSnapshot(response,{symbol,id,primary,original,raw,data,evidence,ur
   return {id,source:'Nasdaq',url,attempts,from:[...seen].sort()[0],to:through,fullAuditCheckedAt:new Date().toISOString(),fullAuditSnapshotThrough:data.asOf,snapshotThrough:data.asOf,latestCloseSource,primaryHistorySha256:fingerprint(raw,primary,original,data.asOf),responseSha256:createHash('sha256').update(JSON.stringify(response)).digest('hex'),compared,maxDifference,differences,unresolvedDifferences,canonicalDisagreements,missing,weeklyComparisons,weeklyDifferences,weeklyDisagreements:differences.filter(item=>weekDates.has(item.date)).length};
 }
 
-export async function auditHistory(data,{request=requestJSON,rawDir=RAW_DIR,evidence=loadResolutions(),recentVerification,previousAudit,
+export async function auditHistory(data,{request=requestJSON,rawDir=RAW_DIR,evidence=loadResolutions(),recentVerification,previousAudit,previousVerification,
   retryDelays=[10000,30000],wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),now=Date.now(),log=console.warn}={}) {
   const entries=Object.entries(CHAINS).filter(([,c])=>! /\.(SS|SZ|HK)$/.test(c.at(-1))),results=[],failures=[];
   let cursor=0;
@@ -112,9 +139,11 @@ export async function auditHistory(data,{request=requestJSON,rawDir=RAW_DIR,evid
             // A malformed or conflicting received history still follows the full
             // audit path below. Only unavailability can reuse earlier evidence.
             const prior=previousAudit?.results?.find(item=>item.id===id);
-            const recovered=attempt===0 && extendVerifiedHistory(prior,{id,raw,data,primary,original,recentVerification});
+            const recovered=attempt===0 && extendVerifiedHistory(prior,{id,raw,data,primary,original,recentVerification,previousVerification});
             if(!recovered)throw networkError;
-            log(id+': history unavailable; unchanged history through '+prior.snapshotThrough+' and all new closes independently verified');
+            const rechecked=recovered.closeEncodingChanges?.length>(prior.closeEncodingChanges?.length||0);
+            log(id+': history unavailable; verified history through '+prior.snapshotThrough+
+              (rechecked?' (decimal/float32 close reverified)':'')+' and all new closes independently verified');
             results.push(recovered);break;
           }
           let result,error;

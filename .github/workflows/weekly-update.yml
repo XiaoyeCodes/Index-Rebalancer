@@ -1,17 +1,16 @@
-# The private updater is the primary schedule. This public fallback can also
-# repair Pages when a validated commit arrived but its deployment did not.
-name: Market data catch-up
+# Beijing 09:37, 12:37 and 19:37. One pipeline attempt per slot, without
+# a private runner, a repository_dispatch listener or a long-lived token.
+name: Market data
 
 on:
   schedule:
-    - cron: '13 0,2,4 * * 2-6'
-    - cron: '47 */4 * * *' # Independent all-week recovery, including missed Friday closes.
+    - cron: '37 1,4,11 * * *'
   workflow_dispatch:
     inputs:
       force_update:
         description: Revalidate even when the public snapshot is current
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -22,8 +21,9 @@ concurrency:
 
 jobs:
   update:
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 20
     permissions:
       contents: write
     outputs:
@@ -44,14 +44,21 @@ jobs:
           FORCE_UPDATE: ${{ github.event_name == 'workflow_dispatch' && inputs.force_update }}
         run: node app/scripts/site-freshness.mjs
 
-      - name: Configure commit identity
+      - name: Check the retry window for an existing outage
         if: steps.check.outputs.plan == 'update'
+        id: retry
+        env:
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: node app/scripts/market-incident.mjs due
+
+      - name: Configure commit identity
+        if: steps.retry.outputs.due == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Restore validated predecessor histories
-        if: steps.check.outputs.plan == 'update'
+        if: steps.retry.outputs.due == 'true'
         continue-on-error: true
         uses: actions/cache/restore@v5
         with:
@@ -60,12 +67,12 @@ jobs:
           restore-keys: market-proxies-v1-
 
       - name: Update data, rebuild page, commit and push
-        if: steps.check.outputs.plan == 'update'
+        if: steps.retry.outputs.due == 'true'
         id: prices
         continue-on-error: true
         run: |
           echo "MARKET_STARTED_AT=$(date +%s%3N)" >> "$GITHUB_ENV"
-          timeout --kill-after=20s 28m node app/scripts/update-retry.mjs --git --refresh-checkout
+          timeout --kill-after=20s 15m node app/scripts/update.mjs --git
 
       - name: Cache validated predecessor histories
         if: steps.prices.outcome == 'success'
@@ -75,12 +82,12 @@ jobs:
           path: .private/market-proxies
           key: market-proxies-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: Record an exhausted update and notify once
+      - name: Record a failed update and notify once
         if: steps.prices.outcome == 'failure'
         run: node app/scripts/market-incident.mjs data
 
       - name: Resolve an open incident if the published application verifies
-        if: steps.check.outputs.plan == 'current'
+        if: steps.check.outputs.plan == 'current' || steps.check.outputs.plan == 'wait-local'
         run: node app/scripts/market-incident.mjs verified
 
   publish:

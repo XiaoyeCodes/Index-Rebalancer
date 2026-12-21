@@ -5,9 +5,53 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFile,execFileSync} from 'node:child_process';
 import {promisify} from 'node:util';
-import {recordMarketEvent} from './market-incident.mjs';
+import {recordMarketEvent,marketTransition,updateDue} from './market-incident.mjs';
+
+test('data retry spacing increases to 2, 6, then 12 hours and resets on verified recovery',()=>{
+  let state={open:false,checkedAt:0,verifiedAt:0},now=1;
+  for(const [index,hours] of [2,6,12,12].entries()){
+    const event={owner:String(index),at:now+1,started:now,stage:'data'};
+    const transition=marketTransition(state,event);
+    assert.equal(transition.result,index===0?'alert':'pending');
+    state=transition.next;
+    assert.equal(updateDue(state,now,true),true);
+    assert.equal(updateDue(state,now+hours*3600000-1),false);
+    assert.equal(marketTransition(state,event).next,undefined);
+    now+=hours*3600000;
+    assert.equal(updateDue(state,now),true);
+  }
+  const recovery=marketTransition(state,{stage:'verified',checkedAt:now-1,at:now});
+  assert.equal(recovery.result,'recovered');
+  assert.equal(updateDue(recovery.next,now),true);
+  assert.equal(recovery.next.dataFailures,undefined);
+  assert.equal(updateDue({open:true,stage:'pages'},now),true);
+  assert.equal(updateDue({open:true,dataSince:now-1},now),false);
+});
 
 const run=promisify(execFile);
+test('a month-long outage has one alert and at most one full attempt per day after the initial retries',()=>{
+  const workflow=fs.readFileSync(new URL('../../.github/workflows/weekly-update.yml',import.meta.url),'utf8');
+  const slots=[...workflow.matchAll(/- cron: '(\d+) ([\d,]+) \* \* \*'/g)];
+  assert.equal(slots.length,1);
+  const [,minute,hours]=slots[0];
+  let state={open:false,verifiedAt:0,checkedAt:0},alerts=0,attempts=0;
+  for(let day=1;day<=31;day++){
+    let daily=0;
+    for(const hour of hours.split(',')){
+      const started=Date.UTC(2027,0,day,+hour,+minute);
+      if(!updateDue(state,started))continue;
+      const event={stage:'data',started,at:started+600000,owner:String(started)};
+      const transition=marketTransition(state,event);
+      if(transition.result==='alert')alerts++;
+      state=transition.next;
+      attempts++;daily++;
+    }
+    assert.equal(daily,day===1?3:1);
+  }
+  assert.equal(alerts,1);
+  assert.equal(attempts,33);
+});
+
 test('independent workers claim one alert, keep retrying and rearm only after a verified recovery',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'market-incident-'));
   t.after(()=>{

@@ -36,16 +36,20 @@ const unavailableHosts=new Map();
 const isOutage=e=>[5,6,7,28,35,52,55,56].includes(e.code) ||
   (e.code===22 && /(?:error|returned error): (?:429|5\d\d)\b/i.test(e.stderr||e.message));
 
-export async function requestJSON(url,{fresh=false,run=runCurl,wait=pause,retryDelays=[2000,6000],hosts=run===runCurl?unavailableHosts:null,now=Date.now}={}) {
-  const host=new URL(url).hostname;
+// The exchange publishes a single HTML report for all HK securities. Keep the
+// larger decompression limit and text parsing exclusive to that endpoint.
+export async function requestQuoteData(url,{fresh=false,run=runCurl,wait=pause,retryDelays=[2000,6000],hosts=run===runCurl?unavailableHosts:null,now=Date.now}={}) {
+  const endpoint=new URL(url),host=endpoint.hostname;
+  const hkex=endpoint.origin==='https://www.hkex.com.hk'&&/^\/eng\/stat\/smstat\/dayquot\/d\d{6}e\.htm$/.test(endpoint.pathname);
   const prior=hosts?.get(host);
   if(prior?.until>now())throw Error(host+': repeated network failures; trying independent sources during cooldown');
-  const referer=host.endsWith('.eastmoney.com')?'https://quote.eastmoney.com/':host.endsWith('.gtimg.cn')?'https://gu.qq.com/':host==='quote.cnbc.com'?'https://www.cnbc.com/':host==='q.stock.sohu.com'?'https://q.stock.sohu.com/':'https://www.nasdaq.com/';
+  const referer=hkex?'https://www.hkex.com.hk/':host.endsWith('.eastmoney.com')?'https://quote.eastmoney.com/':host.endsWith('.gtimg.cn')?'https://gu.qq.com/':host==='quote.cnbc.com'?'https://www.cnbc.com/':host==='q.stock.sohu.com'?'https://q.stock.sohu.com/':'https://www.nasdaq.com/';
   let error;
   for(let attempt=0;attempt<=retryDelays.length;attempt++)try {
     const headers=fresh||attempt?['-H','Cache-Control: no-cache','-H','Pragma: no-cache']:[];
-    const {stdout}=await run('curl',['--http1.1','-f','-sS','-L','--connect-timeout','6','-m','20','-A','Mozilla/5.0','-H','Accept: application/json','-H',`Referer: ${referer}`,...headers,url],{maxBuffer:4*1024*1024});
-    const parsed=JSON.parse(stdout);
+    const accept=hkex?['--compressed','-H','Accept: text/html']:['-H','Accept: application/json'];
+    const {stdout}=await run('curl',['--http1.1','-f','-sS','-L','--connect-timeout','6','-m',hkex?'45':'20','-A','Mozilla/5.0',...accept,'-H',`Referer: ${referer}`,...headers,url],{maxBuffer:(hkex?64:4)*1024*1024});
+    const parsed=hkex?stdout:JSON.parse(stdout);
     hosts?.delete(host);
     return parsed;
   }catch(e){error=e;if(attempt<retryDelays.length)await wait(retryDelays[attempt]);}
@@ -55,3 +59,4 @@ export async function requestJSON(url,{fresh=false,run=runCurl,wait=pause,retryD
   }
   throw error;
 }
+export {requestQuoteData as requestJSON};

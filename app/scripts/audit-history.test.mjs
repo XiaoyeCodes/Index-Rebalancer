@@ -206,3 +206,71 @@ test('a Nasdaq outage rechecks the exact historical price fingerprint and every 
   assert.equal(await check(observations,async()=>response('OTHER')),undefined);
   raw.indicators.quote[0].close[0]++;save();assert.equal(await check(observations),undefined);
 });
+
+for(const [before,after] of [[422.29,Math.fround(422.29)],[Math.fround(422.29),422.29]]){
+  test(`outage can reverify only the exact decimal/float32 change ${before} to ${after} at the published boundary`,async t=>{
+    const rawDir=fixture(t),file=new URL(fileFor('MSFT'),rawDir),envelope=JSON.parse(fs.readFileSync(file));
+    const raw=envelope.chart.result[0],closes=raw.indicators.quote[0].close;
+    const save=()=>fs.writeFileSync(file,JSON.stringify(envelope));
+    closes[2]=before;save();
+    const options={rawDir,evidence:{records:[]},retryDelays:[],log:()=>{}};
+    const snapshot=href=>{
+      const body=response(new URL(href).pathname.split('/')[3]);
+      if(body.data.symbol==='MSFT')body.data.tradesTable.rows[0].close='$422.29';
+      return body;
+    };
+    const previousAudit=await auditHistory(data,{...options,request:snapshot});
+    const msft=report=>report.results.find(r=>r.id==='MSFT');
+    const added=['2026-11-13','2026-11-16'],next={asOf:added.at(-1),dates:[...data.dates,...added]};
+    closes[2]=after;
+    for(const date of added){raw.timestamp.push(Date.parse(date+'T14:30Z')/1000);closes.push(430);}
+    const row=(date,primary,secondary)=>({date,primary,secondary,source:'Tencent Finance',verified:true,supportingSources:['Yahoo Finance','Tencent Finance']});
+    const proof=(asOf,observations)=>({asOf,results:[{id:'MSFT',ticker:'MSFT',observations}]});
+    const previousVerification=proof(data.asOf,[row(data.asOf,before,422.29)]);
+    const recentVerification=proof(next.asOf,[row(data.asOf,after,422.29),...added.map(date=>row(date,430,430))]);
+    const check=async overrides=>{
+      save();
+      return auditHistory(next,{...options,previousAudit,previousVerification,recentVerification,
+        request:async()=>{throw Error('Nasdaq unavailable');},...overrides});
+    };
+    const extended=await check(),result=msft(extended);
+    assert.equal(result.responseSha256,msft(previousAudit).responseSha256);
+    assert.equal(result.fullAuditSnapshotThrough,data.asOf);
+    assert.equal(result.snapshotThrough,next.asOf);
+    assert.deepEqual(result.verifiedAfterAudit.map(r=>r.date),added);
+    assert.deepEqual(result.closeEncodingChanges,[{date:data.asOf,previousClose:before,close:after,
+      previousSources:['Yahoo Finance','Tencent Finance'],sources:['Yahoo Finance','Tencent Finance']}]);
+    const repeated=msft(await check({previousAudit:extended,previousVerification:null}));
+    assert.deepEqual(repeated,result);
+    const refreshed=msft(await check({request:href=>{
+      const body=snapshot(href);
+      body.data.tradesTable.rows.unshift({date:'11/16/2026',close:'430'},{date:'11/13/2026',close:'430'});
+      body.data.totalRecords=5;return body;
+    }}));
+    assert.equal(refreshed.primaryHistorySha256,result.primaryHistorySha256);
+    assert.equal(refreshed.reusedFullAudit,undefined);
+    assert.equal(refreshed.closeEncodingChanges,undefined);
+
+    const blocked=async overrides=>{
+      const report=await check(overrides);
+      assert.equal(msft(report),undefined);
+      assert.deepEqual(report.failures.find(item=>item.id==='MSFT'),{id:'MSFT',error:'Nasdaq unavailable'});
+    };
+    await blocked({previousVerification:null});
+    await blocked({previousVerification:{...previousVerification,asOf:next.asOf}});
+    const old=previousVerification.results[0].observations[0],current=recentVerification.results[0].observations;
+    await blocked({previousVerification:proof(data.asOf,[{...old,verified:false}])});
+    await blocked({previousVerification:proof(data.asOf,[{...old,supportingSources:['Yahoo Finance','Yahoo Finance']}])});
+    await blocked({previousVerification:{...previousVerification,results:[...previousVerification.results,...previousVerification.results]}});
+    await blocked({recentVerification:proof(next.asOf,current.slice(1))});
+    await blocked({recentVerification:proof(next.asOf,[{...current[0],verified:false},...current.slice(1)])});
+    await blocked({recentVerification:proof(next.asOf,[current[0],current[2]])});
+    await blocked({recentVerification:proof(next.asOf,[{...current[0],primary:422.30},...current.slice(1)])});
+    for(const price of [after+1e-9,422.30]){
+      closes[2]=price;
+      await blocked({recentVerification:proof(next.asOf,[row(data.asOf,price,price),...current.slice(1)])});
+    }
+    closes[2]=after;closes[0]=533.16;await blocked(); // Even equivalent older representations invalidate the digest.
+    closes[0]=prices[0];raw.historicalReconciliations=[{date:data.asOf,sourceClose:before}];await blocked();
+  });
+}

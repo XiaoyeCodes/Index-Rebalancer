@@ -36,3 +36,20 @@ test('same-date corrected prices refresh a read-only session, while a heartbeat 
     await check();assert.equal(locations.length,changed?1:0);
   }
 });
+
+test('a browser that observed an overdue check sees one recovery notice only after loading current data',()=>{
+  const {api}=page(),messages=[],store=new Map();
+  api.localStorage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+  api.toast=message=>messages.push(message);
+  api.D.health.checkedAt=new Date(Date.now()-49*3600000).toISOString();
+  api.renderDataStatus();
+  assert.equal(store.size,1);
+  api.D.health.checkedAt=new Date().toISOString();
+  api.renderDataStatus();
+  assert.equal(messages.length,0);
+  api.D.asOf=today;
+  api.renderDataStatus();
+  api.renderDataStatus();
+  assert.equal(store.size,0);
+  assert.deepEqual(messages,['行情更新已恢复，最新收盘日为 '+today]);
+});

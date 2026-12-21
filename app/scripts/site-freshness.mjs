@@ -21,7 +21,7 @@ export function backupPlan(snapshot,live,{now=Date.now(),manual=false,heartbeat=
     if(checked>localTime)return 'current';
     if(checked===localTime&&dataSha256===live.dataSha256&&live.sourceCommit===sourceCommit&&
        ['CNY','HKD'].every(code=>live.fxDates?.[code]===snapshot.fxAsOf[code]))
-      return heartbeat && now-localTime>=20*3600000?'update':'current';
+      return heartbeat && now-localTime>=36*3600000?'update':'current';
   }
   return 'deploy';
 }

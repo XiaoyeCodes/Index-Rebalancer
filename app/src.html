@@ -2780,6 +2780,23 @@ function bindSharedBook() {
 
 /* ---------------- snapshot freshness ---------------- */
 let newerSnapshot = null, checkingSnapshot = false, editedSinceLoad = false;
+function notifyMarketRecovery(overdue) {
+  // Remember only a missed check, separately from the account and its backups.
+  // A normal interval between the close and today's scheduled update is quiet.
+  const key='heng.market.overdue', checked=Date.parse(D.health?.checkedAt);
+  if (!window.privateAccount?.pages || !Number.isFinite(checked)) return;
+  try {
+    if (overdue) {
+      if (Date.now()-checked>48*3600000) localStorage.setItem(key,String(checked));
+      return;
+    }
+    const missed=localStorage.getItem(key);
+    if (missed && checked>Number(missed)) {
+      localStorage.removeItem(key);
+      toast('行情更新已恢复，最新收盘日为 '+D.asOf);
+    }
+  } catch { /* Website data remains usable with storage disabled. */ }
+}
 function refreshPublishedSnapshot() {
   if (!newerSnapshot) return;
   const href=new URL(location.href);
@@ -2792,6 +2809,7 @@ function renderDataStatus() {
   const fxExpected=[D.asOf,MarketCalendar.expectedFXDate()].sort()[0];
   const fxLag=D.fxAsOf && ['CNY','HKD'].some(cur=>D.fxAsOf[cur]<fxExpected);
   const overdue=D.asOf<expected || fxLag || (health?.checkedAt && Date.now()-Date.parse(health.checkedAt)>48*3600000);
+  notifyMarketRecovery(overdue);
   const warning=overdue || newerSnapshot || !!health?.warnings?.length;
   const text=newerSnapshot?(newerSnapshot.asOf>D.asOf?`新行情已发布至 ${newerSnapshot.asOf} · 当前 ${D.asOf}`:'已有新的校验数据'):D.asOf<expected?`行情截至 ${D.asOf} · 待更新至 ${expected}`:fxLag?`行情截至 ${D.asOf} · 汇率待更新`:overdue?`行情截至 ${D.asOf} · 更新检查逾期`:`行情截至 ${D.asOf}${health?.warnings?.length?' · 部分日期待核对':''}`;
   $('#dataAsOf').textContent=text;

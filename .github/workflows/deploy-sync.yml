@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --no-audit --no-fund
-      - name: Test login protection, backup storage and the market scheduler
+      - name: Test login protection, backup storage and market status
         run: node --test login-store.test.mjs ../app/scripts/github-backups.test.mjs ../app/scripts/book-store.test.mjs ../app/scripts/market-clock.test.mjs
       - name: Configure server-side GitHub backup credential
         env:

@@ -98,6 +98,25 @@ test('each source receives its own referer and exhausted network failures still 
   assert.equal(calls,3);assert.deepEqual(delays,[2000,6000]);
 });
 
+test('only an HTTPS HKEX daily quotation file uses the compressed HTML transport',async()=>{
+  const daily='https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261218e.htm?_=123';
+  const report='<html>Daily Quotations</html>';
+  const result=await requestJSON(daily,{fresh:true,retryDelays:[],run:async(binary,args,options)=>{
+    assert.equal(binary,'curl');assert.equal(args.at(-1),daily);
+    assert.ok(args.includes('--compressed'));assert.ok(args.includes('Cache-Control: no-cache'));
+    assert.ok(args.includes('Accept: text/html'));assert.ok(args.includes('Referer: https://www.hkex.com.hk/'));
+    assert.equal(options.maxBuffer,64*1024*1024);
+    return {stdout:report};
+  }});
+  assert.equal(result,report);
+  for(const url of [daily.replace('https:', 'http:'),daily.replace('www.hkex.com.hk','example.org'),daily.replace('d261218e.htm','index.htm')]){
+    await assert.rejects(requestJSON(url,{retryDelays:[],run:async(_,args,options)=>{
+      assert.ok(args.includes('Accept: application/json'));assert.equal(options.maxBuffer,4*1024*1024);
+      return {stdout:report};
+    }}),SyntaxError);
+  }
+});
+
 test('repeated host outages fail over quickly and an actual successful probe clears the cooldown',async()=>{
   const hosts=new Map();let clock=0,calls=0;
   const options={hosts,now:()=>clock,retryDelays:[],run:async()=>{calls++;throw Object.assign(Error('timeout'),{code:28});}};

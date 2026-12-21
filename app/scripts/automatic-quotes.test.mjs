@@ -77,6 +77,36 @@ test('an exhausted first-source network error can recover through a verified alt
   assert.equal(result.verification.observations,3);
 });
 
+test('a delayed US refresh verifies the prior audit date and every later session in the same range request',async t=>{
+  const f=fixture(t,'SPY'),previousAsOf='2026-11-10',days=[previousAsOf,'2026-11-11',...dates];
+  const q=f.raw.indicators.quote[0];
+  f.raw.timestamp=days.map(date=>Date.parse(date+'T14:30Z')/1000);
+  for(const key of PRICE_FIELDS)q[key]=days.map(()=>bar(100)[key]);
+  q.volume=days.map(()=>1);f.raw.indicators.adjclose[0].adjclose=days.map(()=>100);f.save();
+  const rows=days.map(date=>({date,...bar(100)}));
+  for(const outage of [false,true]){
+    const net=network(f,{nasdaq:outage?Error('Nasdaq unavailable'):rows,tencent:rows});
+    const result=await run(f,net,{previousAsOf,previousAssetDates:{SPY:previousAsOf}});
+    const observations=result.verification.results[0].observations;
+    assert.deepEqual(observations.map(row=>row.date),days);
+    assert.deepEqual(observations[0].supportingSources,['Yahoo Finance',outage?'Tencent Finance':'Nasdaq']);
+    assert.equal(net.calls.length,outage?2:1);
+    assert.equal(new URL(net.calls[0].url).searchParams.get('fromdate'),previousAsOf);
+    if(outage)assert.equal(new URL(net.calls[1].url).searchParams.get('param').split(',')[2],previousAsOf);
+  }
+  // The boundary itself cannot be backfilled from an uncorroborated price.
+  await assert.rejects(run(f,network(f,{nasdaq:rows.slice(1),tencent:rows.slice(1)}),{previousAsOf}),/unresolved/);
+});
+
+test('a delayed refresh does not try to verify a session before a US listing',async t=>{
+  const f=fixture(t,'SPY');
+  f.raw.meta.firstTradeDate=f.raw.timestamp[0];f.save();
+  const net=network(f),result=await run(f,net,{previousAsOf:'2026-11-09'});
+  assert.equal(new URL(net.calls[0].url).searchParams.get('fromdate'),dates[0]);
+  assert.equal(net.calls.length,1);
+  assert.deepEqual(result.verification.results[0].observations.map(row=>row.date),dates);
+});
+
 function usCloseNetwork(f,{quoteTime=asOf+' 16:00:01',regular={},tencentDown=false}={}){
   const older=dates.slice(0,-1).map(date=>({date,...bar(100)}));
   const qt=Array(47).fill('');
@@ -443,4 +473,105 @@ test('Hong Kong closing auction data can be corroborated while Eastmoney is offl
   assert.equal(net.calls.length,1);
   f.raw.meta.regularMarketTime+=86400;f.save();
   await assert.rejects(run(f,network(f,unavailable)),/outage/);
+});
+
+function hkFixture(t,id='HSI'){
+  const f=fixture(t,id);
+  Object.assign(f.raw.meta,{currency:'HKD',exchangeTimezoneName:'Asia/Hong_Kong',exchangeName:'HKG'});
+  flat(f,101);return f;
+}
+function hkReport(day='16 NOV 2026'){
+  return [
+    'EXCHANGE SQUARE, HONG KONG    DATE: '+day+' (MONDAY)',
+    ' 2800 TRACKER FUND    HKD  200,000,000  10,000  108  97',
+    '<a name = "quotations">QUOTATIONS</a>',
+    ' CODE  NAME OF STOCK    CUR PRV.CLO./    ASK/    HIGH/      SHARES TRADED/',
+    '                            CLOSING      BID     LOW        TURNOVER ($)',
+    '* 2800 TRACKER FUND     HKD  98.00   100.02  101.00    10,000',
+    '                             100.00  99.98   99.00     1,000,000',
+    '  3033 CSOP HS TECH     HKD  97.00   100.02  101.00    10,000',
+    '                             100.00  99.98   99.00     1,000,000',
+    '<a name = "sales_all">SALES RECORDS FOR ALL STOCKS</a>',
+    ' 2800 TRACKER FUND  < P500-98.00 1,000-100.00 U500-100 >[ 500-99.98',
+    ' 3033 CSOP HS TECH  < 500-100.00 U1,000-100.00',
+    '                      500-100.00 >[ 200-100.02',
+    '<a name = "sales_over">SALES RECORDS OVER $500,000</a>',
+    ' 2800 TRACKER FUND  < 5,000-98.00 >[ 500-99.98'
+  ].join('\r\n');
+}
+function hkNetwork(f,report=hkReport(),options={}){
+  const net=network(f,{eastmoney:Error('TLS EOF'),...options});
+  return {request:(url,opts)=>new URL(url).hostname==='www.hkex.com.hk'?report:net.request(url,opts)};
+}
+
+test('Hong Kong ETF corrections share a single dated exchange report and require independent full bars',async t=>{
+  const a=hkFixture(t),b=hkFixture(t,'HSTECH');
+  fs.copyFileSync(b.file,new URL(fileFor(b.ticker),a.rawDir));
+  const reports=[],request=async(url,opts)=>{
+    const u=new URL(url);
+    if(u.hostname==='www.hkex.com.hk'){reports.push(u.pathname);return hkReport();}
+    return hkNetwork(u.searchParams.get('param')?.startsWith('hk03033')?b:a).request(url,opts);
+  };
+  const result=await run(a,{request},{entries:[a,b].map(f=>[f.id,CHAINS[f.id]])});
+  assert.deepEqual(reports,['/eng/stat/smstat/dayquot/d261116e.htm']);
+  assert.equal(result.newRecords.length,2);
+  for(const record of result.newRecords){
+    assert.equal(record.action,'correct-primary');assert.deepEqual(record.acceptedFields,bar(100));
+    assert.deepEqual(record.sources.map(s=>s.name),['Yahoo Finance','Tencent Finance','HKEX']);
+    const evidence=record.sources.at(-1);
+    assert.equal(evidence.stockCode,record.id==='HSI'?'2800':'3033');
+    assert.equal(evidence.currency,'HKD');assert.match(evidence.sha256,/^[a-f0-9]{64}$/);
+  }
+  validateAutomaticArchive(result.automatic);
+  replayAutomaticArchive(result.automatic,{rawDir:a.rawDir});
+  assert.equal(a.read().indicators.quote[0].close[2],100);
+  for(const tamper of [s=>s.stockCode='3033',s=>s.stockName='OTHER',s=>s.url=s.url.replace('261116','261113'),s=>s.url=s.url.replace('www.hkex.com.hk','example.org')]){
+    const bad=structuredClone(result.automatic);tamper(bad.records.find(r=>r.id==='HSI').sources.at(-1));
+    assert.throws(()=>validateAutomaticArchive(bad),/independent|non-primary/);
+  }
+});
+
+test('wrong dates, identifiers, currencies, ambiguous auctions and conflicting OHLC cannot correct a Hong Kong bar',async t=>{
+  const f=hkFixture(t),original=hkReport();
+  for(const report of [
+    hkReport('13 NOV 2026'),original.replaceAll('2800','2828'),original.replaceAll('TRACKER FUND','OTHER FUND'),
+    original.replace('FUND     HKD','FUND     USD'),original.replace('U500-100','U500-99'),
+    original.replace('CLOSING      BID','BID      CLOSING'),original.replace('10,000\r\n','0\r\n'),
+    original.replace('1,000-100.00 U500-100',''),original.replace('101.00','102.00'),
+    original.replace('1,000-100.00 U500-100','1,000-99.80'),original.replace('sales_all','summary'),
+    original.replace(' 2800 TRACKER FUND  <',' 2800 TRACKER FUND  < 500-100 >[\r\n 2800 TRACKER FUND  <')
+  ])await assert.rejects(run(f,hkNetwork(f,report)),/unresolved/);
+  await assert.rejects(run(f,hkNetwork(f,original,{tencent:Error('unavailable')})),/unresolved/);
+  const wrongCurrency=hkNetwork(f,original,{changeResponse:response=>{
+    response.data.hk02800.qt.hk02800[3]='USD';return response;
+  }});
+  await assert.rejects(run(f,wrongCurrency),/unresolved/);
+  assert.equal(f.read().indicators.quote[0].close[2],101);
+});
+
+test('a bad HKEX response is refreshed on retry and never cached for a later verification',async t=>{
+  const f=hkFixture(t),base=hkNetwork(f),calls=[];
+  const request=(url,opts)=>{
+    if(!url.includes('www.hkex.com.hk'))return base.request(url,opts);
+    calls.push(url);return calls.length===1?hkReport('13 NOV 2026'):hkReport();
+  };
+  const result=await run(f,{request},{retryDelays:[1],wait:async()=>{}});
+  assert.equal(result.newRecords.length,1);
+  assert.equal(result.verification.results[0].attempts,2);
+  assert.equal(new Set(calls).size,2);
+  await run(f,{request});
+  assert.equal(calls.length,3);
+});
+
+test('when two Hong Kong dates need help, the exchange report for each day is fetched separately',async t=>{
+  const f=hkFixture(t);flat(f,null,1);
+  const base=hkNetwork(f),reports=[];
+  const request=(url,opts)=>{
+    if(!url.includes('www.hkex.com.hk'))return base.request(url,opts);
+    reports.push(new URL(url).pathname);
+    return hkReport(url.includes('d261113e')?'13 NOV 2026':'16 NOV 2026');
+  };
+  const result=await run(f,{request});
+  assert.deepEqual(reports,['/eng/stat/smstat/dayquot/d261113e.htm','/eng/stat/smstat/dayquot/d261116e.htm']);
+  assert.deepEqual(result.newRecords.map(row=>[row.date,row.action]),[[dates[1],'fill-primary'],[dates[2],'correct-primary']]);
 });

@@ -16,7 +16,9 @@ test('a remembered non-exportable key survives a browser-style clone without sto
   const restored=await browserSession(storage,()=>2000).load(access),record=await storage.read();
   assert.equal(restored.key.extractable,false);
   assert.equal(restored.token,token);
-  await assert.rejects(crypto.subtle.exportKey('raw',restored.key),{name:'InvalidAccessException'});
+  // Node versions differ in the DOMException name for a non-exportable key.
+  await assert.rejects(crypto.subtle.exportKey('raw',restored.key),error=>
+    error instanceof DOMException && ['InvalidAccessException','InvalidAccessError'].includes(error.name));
   assert.deepEqual(Object.keys(record).sort(),['createdAt','expiresAt','fingerprint','key','token','version']);
   assert.equal(record.expiresAt-record.createdAt,30*24*3600000);
   assert.equal(restored.key.algorithm.name,'AES-GCM');

@@ -5,15 +5,16 @@ import {CHAINS,HISTORY_START,RAW_DIR,fileFor} from './assets.mjs';
 import {tradingDate,isClosed} from './process.mjs';
 import {reconcileRaw,resolutionScale} from './reconcile-history.mjs';
 import {eastmoneyHistoryMirror,requestJSON} from './quote-http.mjs';
-import {PRICE_FIELDS,isAsian,currencyFor,sohuCode,toleranceFor,validBar,samePrice,sameBar,fetchBars,sourceObservation,primaryObservation,normalizeSymbol,priceBasisThrough} from './quote-sources.mjs';
+import {PRICE_FIELDS,isAsian,currencyFor,sohuCode,hkexFund,matchesHKEXSource,toleranceFor,validBar,samePrice,sameBar,fetchBars,sourceObservation,primaryObservation,normalizeSymbol,priceBasisThrough} from './quote-sources.mjs';
 
 export const AUTOMATIC_FILE=new URL('../data/automatic-quote-resolutions.json',import.meta.url);
-const sourceHosts={'Yahoo Finance':'query1.finance.yahoo.com','Nasdaq':'api.nasdaq.com','Tencent Finance':'web.ifzq.gtimg.cn','Eastmoney':'push2his.eastmoney.com','CNBC':'quote.cnbc.com','Sohu':'q.stock.sohu.com'};
+const sourceHosts={'Yahoo Finance':'query1.finance.yahoo.com','Nasdaq':'api.nasdaq.com','Tencent Finance':'web.ifzq.gtimg.cn','Eastmoney':'push2his.eastmoney.com','CNBC':'quote.cnbc.com','Sohu':'q.stock.sohu.com','HKEX':'www.hkex.com.hk'};
 const near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=Math.max(1e-5,Math.abs(b)*1e-7);
 function sourceMatches(source,record) {
   const ticker=CHAINS[record.id].at(-1),url=new URL(source.url);
   let identity=false;
   if(source.name==='Yahoo Finance')identity=decodeURIComponent(url.pathname.split('/').at(-1))===ticker;
+  if(source.name==='HKEX')identity=matchesHKEXSource(source,url);
   if(source.name==='Nasdaq')identity=normalizeSymbol(decodeURIComponent(url.pathname.split('/')[3]))===normalizeSymbol(ticker);
   if(source.name==='CNBC')identity=!isAsian(ticker)&&url.pathname==='/quote-html-webservice/restQuote/symbolType/symbol'&&url.searchParams.get('symbols')===ticker.replace('-','.');
   if(source.name==='Sohu')identity=!!sohuCode(ticker)&&url.pathname==='/hisHq'&&url.searchParams.get('code')===sohuCode(ticker)&&url.searchParams.get('period')==='d';
@@ -295,7 +296,7 @@ function archivedDecision(record,{raw,id,ticker,primary,secondary}) {
 }
 
 export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates={},rawDir=RAW_DIR,archive={schemaVersion:1,records:[]},manual={records:[]},pending=[],request=requestJSON,now=Date.now(),retryDelays=[10000,30000],wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),log=console.warn,entries=Object.entries(CHAINS)}={}) {
-  const results=[],records=[],failures=[];let cursor=0;
+  const results=[],records=[],failures=[],hkexReports=new Map();let cursor=0;
   async function worker(){
     while(cursor<entries.length){
       const [id,chain]=entries[cursor++],ticker=chain.at(-1);
@@ -308,6 +309,10 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
         const lastPublished=previousAssetDates[id]||previousAsOf;
         const from=[recent[0]||asOf,lastPublished||asOf].sort()[0];
         const inception=HISTORY_START[ticker]||(raw.meta.firstTradeDate?tradingDate(raw.meta.firstTradeDate,raw.meta.exchangeTimezoneName):null);
+        // A delayed US refresh also needs fresh evidence for the last audited
+        // session, even when it has dropped out of the three most recent bars.
+        const boundary=!isAsian(ticker)&&previousAsOf&&previousAsOf<=asOf&&(!inception||previousAsOf>=inception)&&Calendar.session(previousAsOf)?previousAsOf:null;
+        if(boundary)sessions.push(boundary);
         for(let time=Date.parse(from)+864e5;time<=Date.parse(asOf);time+=864e5){
           const date=new Date(time).toISOString().slice(0,10);
           if(inception&&date<inception)continue;
@@ -341,7 +346,12 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
                 noQuoteDates.push({date,sources:[firstSource,thirdSource]});
                 continue;
               }
-              const backupSource=sohuCode(ticker)?'Sohu':!isAsian(ticker)&&date===asOf?'CNBC':null;
+              const backupSource=sohuCode(ticker)?'Sohu':hkexFund(ticker)?'HKEX':!isAsian(ticker)&&date===asOf?'CNBC':null;
+              const backupObservation=async()=>{
+                const daily=backupSource==='HKEX';
+                if(!backupFeed||daily)backupFeed=await fetchBars({id,ticker,raw,source:backupSource,from:daily?date:dates[0],to:daily?date:asOf,request,now,attempt,hkexReports});
+                return sourceObservation(backupFeed,date);
+              };
               if(needsThird&&thirdError&&!backupSource)throw thirdError;
               if(!known&&!pendingDate&&last)known=archivedDecision(manualRecord||previous,{raw,id,ticker,primary,secondary:last});
               // Only replace a missing independent vote. A disagreement among
@@ -350,8 +360,7 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
               const verifiesPrimary=last&&validBar(primary?.bar)&&samePrice(primary.value,last.value,toleranceFor(id,ticker));
               const missingVote=!last||(!secondary&&!verifiesPrimary);
               if(needsThird&&!known&&backupSource&&missingVote){
-                backupFeed??=await fetchBars({id,ticker,raw,source:backupSource,from:dates[0],to:asOf,request,now,attempt});
-                const backup=sourceObservation(backupFeed,date);
+                const backup=await backupObservation();
                 if(backup){
                   secondary=secondary||last;last=backup;
                   if(!known&&!secondary)known=fromRegular(backup);
@@ -371,8 +380,7 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
               catch(disagreement){
                 if(!backupSource || !secondary || !last || last.name===backupSource)throw disagreement;
                 try {
-                  backupFeed??=await fetchBars({id,ticker,raw,source:backupSource,from:dates[0],to:asOf,request,now,attempt});
-                  decision=confirmWithFourth(options,sourceObservation(backupFeed,date));
+                  decision=confirmWithFourth(options,await backupObservation());
                 }catch(error){log(id+' '+date+' '+backupSource+': '+error.message);}
                 if(!decision)throw disagreement;
               }
@@ -384,8 +392,8 @@ export async function recoverRecentQuotes({asOf,previousAsOf,previousAssetDates=
                 ...(decision.archived?{archivedResolution:true}:{}),
                 ...(decision.record?{resolution:decision.record.action,originalPrimary:primary?.value??null,originalSecondary:secondary?.value??null}:{}),...(firstError?{unavailableSource:firstSource}: {})});
             }
-            const current=observations.filter(item=>!pending.some(record=>record.id===id&&record.date===item.date)||recent.includes(item.date)||item.date===asOf||(lastPublished&&item.date>lastPublished));
-            const publishRows=current.filter((row,index)=>index>=current.length-3 || (lastPublished && row.date>lastPublished));
+            const current=observations.filter(item=>!pending.some(record=>record.id===id&&record.date===item.date)||recent.includes(item.date)||item.date===asOf||item.date===boundary||(lastPublished&&item.date>lastPublished));
+            const publishRows=current.filter((row,index)=>index>=current.length-3 || row.date===boundary || (lastPublished && row.date>lastPublished));
             if(!publishRows.length)throw Error('No independently verified current quotes');
             if(!isAsian(ticker)&&!current.some(item=>item.date===asOf))throw Error('Latest US close is unavailable');
             results.push({id,ticker,source:[...new Set(publishRows.map(item=>item.source))].join(' / '),url:publishRows.at(-1).url,attempts:attempt+1,tolerance:toleranceFor(id,ticker),observations:publishRows,...(noQuoteDates.length?{noQuoteDates}:{})});

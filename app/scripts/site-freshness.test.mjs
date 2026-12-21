@@ -33,6 +33,8 @@ test('a current status file with an older public login page requires a fresh dep
 
 test('a current session with an overdue verification has a heartbeat, while a missing publication can deploy first',()=>{
   const old='2026-11-16T12:00:00Z',repo={...snapshot,health:{checkedAt:old}};
+  const recent='2026-11-17T05:00:00Z';
+  assert.equal(backupPlan({...snapshot,health:{checkedAt:recent}},{...live,checkedAt:recent},{...options,heartbeat:true}),'current');
   assert.equal(backupPlan(repo,{...live,checkedAt:old},{...options,heartbeat:true}),'update');
   assert.equal(backupPlan(repo,null,{...options,heartbeat:true}),'deploy');
 });

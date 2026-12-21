@@ -6,7 +6,7 @@ on:
     paths:
       - 'app/**'
       - '.github/workflows/deploy-pages.yml'
-  # GITHUB_TOKEN pushes do not trigger push workflows. The public catch-up
+  # GITHUB_TOKEN pushes do not trigger push workflows. The public updater
   # job calls this workflow directly only when an actual publication is due.
   workflow_call:
   workflow_dispatch:
@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main'
     # The reporting job below owns the final workflow failure. The deployment's
     # individual steps and verification output retain their actual results.
     continue-on-error: true
@@ -99,7 +100,7 @@ jobs:
 
   report:
     needs: deploy
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.deploy.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

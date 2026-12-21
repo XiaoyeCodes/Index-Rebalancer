@@ -12,6 +12,13 @@ export function sohuCode(ticker) {
   if(!/^\d{6}\.(SS|SZ)$/.test(ticker))return null;
   return (ticker==='000001.SS'?'zs_':'cn_')+ticker.slice(0,6);
 }
+const hkexFunds={'2800.HK':'TRACKER FUND','3033.HK':'CSOP HS TECH'};
+export const hkexFund=ticker=>Object.hasOwn(hkexFunds,ticker)?hkexFunds[ticker]:null;
+const hkexPath=date=>'/eng/stat/smstat/dayquot/d'+date.slice(2).replaceAll('-','')+'e.htm';
+export function matchesHKEXSource(source,url) {
+  return !!hkexFund(source.ticker)&&url.origin==='https://www.hkex.com.hk'&&url.pathname===hkexPath(source.date)&&
+    source.stockCode===source.ticker.split('.')[0]&&source.stockName===hkexFund(source.ticker)&&source.currency==='HKD';
+}
 export const toleranceFor=(id,ticker)=>id==='SSE'?.006:isAsian(ticker)?.00051:.011;
 export const normalizeSymbol=value=>String(value||'').toUpperCase().replaceAll('-','.').replaceAll('/','.');
 export const validBar=bar=>bar&&PRICE_FIELDS.every(key=>Number.isFinite(bar[key])&&bar[key]>0)&&bar.high>=Math.max(bar.open,bar.close)&&bar.low<=Math.min(bar.open,bar.close);
@@ -79,22 +86,61 @@ export function sourceCodes(id,ticker,raw) {
   return {tencent:'us'+(ticker==='BRK-B'?'BRK.B':ticker)+'.'+venue};
 }
 
-// Only actual unadjusted market bars are accepted. Transaction-date bars from
-// Tencent/Eastmoney are rescaled by reported, already-effective share splits.
-export async function fetchBars({id,ticker,raw,source,from,to,through,request=requestJSON,now=Date.now(),attempt=0}) {
+// Read only the quotations table and the opening auction in ALL sales. The
+// summary and large-trade sections repeat symbols with different meanings.
+function parseHKEXReport(body,date) {
+  const stamp=new Date(date+'T00:00:00Z').toUTCString().slice(5,16).toUpperCase();
+  const reported=typeof body==='string'&&body.slice(0,4096).match(/\bDATE:\s+(\d{1,2} [A-Z]{3} \d{4})\s+\(/)?.[1];
+  if(!reported||reported.padStart(11,'0')!==stamp)throw Error('HKEX daily quotation date mismatch for '+date);
+  const quotes=body.indexOf('name = "quotations"'),sales=body.indexOf('name = "sales_all"'),end=body.indexOf('name = "sales_over"');
+  const layout=/PRV\.CLO\.\/\s+ASK\/\s+HIGH\/\s+SHARES TRADED\/\s+CLOSING\s+BID\s+LOW\s+TURNOVER/;
+  if(quotes<0||sales<=quotes||end<=sales||!layout.test(body.slice(quotes,quotes+512)))
+    throw Error('Invalid HKEX daily quotation format for '+date);
+  const table=body.slice(quotes,sales),trades=body.slice(sales,end),bars=new Map();
+  for(const [ticker,stockName] of Object.entries(hkexFunds)){
+    const stockCode=ticker.split('.')[0];
+    const lines=[...table.matchAll(new RegExp('^[* ]*'+stockCode+' +(.+)\\r?\\n +(.+)$','gm'))];
+    const opening=[...trades.matchAll(new RegExp('^ +'+stockCode+' +'+stockName+' +<([^<>\\[\\]]*)>\\[','gm'))];
+    if(lines.length!==1||opening.length!==1)continue;
+    const top=lines[0][1].trim().split(/\s+/),bottom=lines[0][2].trim().split(/\s+/);
+    // Top row ends with currency, previous close, ask, high and volume.
+    // Second row is the official close, bid, low and turnover.
+    if(top.slice(0,-5).join(' ')!==stockName||top.at(-5)!=='HKD'||bottom.length!==4||!(/^[1-9]\d*(?:,\d{3})*$/.test(top.at(-1))))continue;
+    if(![top.at(-2),bottom[0],bottom[2]].every(value=>/^\d+(?:\.\d+)?$/.test(value)))continue;
+    // Orders in the opening auction match at one equilibrium price. Exclude
+    // separately reported pre-open trades (P), which can have other prices.
+    const auction=opening[0][1].trim().split(/\s+/).map(value=>/^([PU]?)([1-9]\d*(?:,\d{3})*)-(\d+(?:\.\d+)?)$/.exec(value));
+    if(auction.some(trade=>!trade))continue;
+    const prices=new Set(auction.filter(trade=>trade[1]!=='P').map(trade=>+trade[3]));
+    if(prices.size!==1)continue;
+    bars.set(ticker,{date,stockCode,stockName,open:[...prices][0],high:+top.at(-2),low:+bottom[2],close:+bottom[0]});
+  }
+  return {bars,sha256:createHash('sha256').update(body).digest('hex')};
+}
+
+// Only actual unadjusted market bars are accepted. Transaction-date bars are
+// rescaled by reported, already-effective share splits.
+export async function fetchBars({id,ticker,raw,source,from,to,through,request=requestJSON,now=Date.now(),attempt=0,hkexReports=new Map()}) {
   const codes=sourceCodes(id,ticker,raw),currency=currencyFor(ticker);
   through=through||priceBasisThrough(raw,to,now);
-  let url,rows,body;
-  if(source==='Nasdaq'){
+  let url,rows,body,sha256;
+  if(source==='HKEX'&&hkexFund(ticker)&&from===to)url='https://www.hkex.com.hk'+hkexPath(to);
+  else if(source==='Nasdaq'){
     url=nasdaqHistoryURL(ticker,from,to);
   }else if(source==='Tencent Finance')url=`https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=${codes.tencent},day,${from},${to},640`;
   else if(source==='Sohu'&&sohuCode(ticker))url=`https://q.stock.sohu.com/hisHq?code=${sohuCode(ticker)}&start=${from.replaceAll('-','')}&end=${to.replaceAll('-','')}&stat=0&order=A&period=d&rt=json`;
   else if(source==='CNBC'&&currency==='USD')url=`https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=${encodeURIComponent(ticker.replace('-','.'))}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json`;
   else if(source==='Eastmoney'&&codes.eastmoney)url=`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${codes.eastmoney}&klt=101&fqt=0&beg=${from.replaceAll('-','')}&end=${to.replaceAll('-','')}&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56`;
   else throw Error(`Unsupported quote source ${source} for ${ticker}`);
-  const freshUrl=new URL(url);freshUrl.searchParams.set('_',`${now}-${id}-${attempt}`);url=freshUrl.href;
-  ({body,url}=await requestQuoteResponse(url,request,{fresh:true}));
-  if(source==='Nasdaq'){
+  const freshUrl=new URL(url);freshUrl.searchParams.set('_',`${now}-${source==='HKEX'?'HKEX':id}-${attempt}`);url=freshUrl.href;
+  if(source!=='HKEX')({body,url}=await requestQuoteResponse(url,request,{fresh:true}));
+  if(source==='HKEX'){
+    // Cache the small parsed result per retry, never the multi-megabyte report.
+    if(!hkexReports.has(url))hkexReports.set(url,requestQuoteResponse(url,request,{fresh:true}).then(response=>parseHKEXReport(response.body,to)));
+    const report=await hkexReports.get(url),row=report.bars.get(ticker);
+    if(!row)throw Error(id+': HKEX security, currency or opening auction mismatch for '+to);
+    rows=[row];sha256=report.sha256;
+  }else if(source==='Nasdaq'){
     if(normalizeSymbol(body.data?.symbol)!==normalizeSymbol(ticker))throw Error(`${id}: Nasdaq security mismatch`);
     const table=body.data?.tradesTable?.rows;
     if(!Array.isArray(table)||!Number.isInteger(body.data.totalRecords)||body.data.totalRecords!==table.length)throw Error(`${id}: incomplete Nasdaq response`);
@@ -102,7 +148,7 @@ export async function fetchBars({id,ticker,raw,source,from,to,through,request=re
   }else if(source==='Tencent Finance'){
     const detail=body.data?.[codes.tencent],quote=detail?.qt?.[codes.tencent];
     if(!Array.isArray(quote)||quote[2]!==codes.tencent.replace(/^(us|sh|sz|hk)/,'')||(!Array.isArray(detail.day)&&currency!=='USD'))throw Error(`${id}: Tencent security mismatch`);
-    if(currency==='USD'&&!quote.includes('USD'))throw Error(`${id}: Tencent currency mismatch`);
+    if(['USD','HKD'].includes(currency)&&!quote.includes(currency))throw Error(`${id}: Tencent currency mismatch`);
     if(STOCK_ISSUERS[id]&&!quote.some(value=>typeof value==='string'&&STOCK_ISSUERS[id].test(value)))throw Error('Tencent '+id+' issuer mismatch');
     rows=(detail.day||[]).map(row=>({date:row[0],open:+row[1],close:+row[2],high:+row[3],low:+row[4]}));
     if(currency==='USD'&&!rows.some(row=>row.date===to)){
@@ -129,12 +175,13 @@ export async function fetchBars({id,ticker,raw,source,from,to,through,request=re
     const factor=source==='Nasdaq'?1:splitFactor(raw,row.date,through);
     bars.push({...row,...Object.fromEntries(PRICE_FIELDS.map(key=>[key,row[key]*factor])),splitFactor:factor});
   }
-  return {name:source,ticker,currency,url,basisThrough:through,checkedAt:new Date(now).toISOString(),sha256:digest(body),bars};
+  return {name:source,ticker,currency,url,basisThrough:through,checkedAt:new Date(now).toISOString(),sha256:sha256??digest(body),bars};
 }
 
 export function sourceObservation(feed,date) {
   const bar=feed.bars.find(row=>row.date===date);
   return bar?{name:feed.name,url:feed.url,ticker:feed.ticker,currency:feed.currency,date,value:bar.close,
+    ...(feed.name==='HKEX'?{stockCode:bar.stockCode,stockName:bar.stockName}:{}),
     ...(bar.quoteKind?{quoteKind:bar.quoteKind,sessionTime:bar.sessionTime}:{}),
     bar:Object.fromEntries(PRICE_FIELDS.map(key=>[key,bar[key]])),splitFactor:bar.splitFactor??1,checkedAt:feed.checkedAt,sha256:feed.sha256}:null;
 }

@@ -4,9 +4,18 @@ import {readFileSync} from 'node:fs';
 const {endpoint} = JSON.parse(readFileSync(new URL('../app/sync-deployment.json', import.meta.url), 'utf8'));
 const origin = 'https://xiaoyecodes.github.io';
 const clockURL=new URL('/market-update-status',endpoint);
-const status=await fetch(clockURL,{signal:AbortSignal.timeout(15000)});
-assert.equal(status.status,200);
-assert.ok(typeof (await status.json()).outcome==='string');
+for(let attempt=1;;attempt++){
+  const status=await fetch(clockURL,{signal:AbortSignal.timeout(15000)});
+  assert.equal(status.status,200);
+  const info=await status.json();
+  if(info.scheduler==='public-github-actions'){
+    assert.ok(typeof info.outcome==='string');
+    assert.equal(info.lastDispatchAt,undefined);
+    break;
+  }
+  if(attempt===12)throw Error('The previous market scheduler is still serving requests');
+  await new Promise(resolve=>setTimeout(resolve,5000));
+}
 assert.equal((await fetch(clockURL,{method:'POST',signal:AbortSignal.timeout(15000)})).status,405);
 const preflight = await fetch(endpoint, {
   method: 'OPTIONS',
