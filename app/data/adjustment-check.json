@@ -1,384 +1,384 @@
 {
   "tickers": 54,
-  "dailyRows": 261850,
+  "dailyRows": 261956,
   "results": [
-    {
-      "ticker": "159915.SZ",
-      "type": "EQUITY",
-      "rows": 3663,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 5.377699641151423e-08
-    },
-    {
-      "ticker": "SGOV",
-      "type": "ETF",
-      "rows": 1649,
-      "dividendEvents": 78,
-      "maxRelativeFactorDifference": 7.334928640023719e-07
-    },
-    {
-      "ticker": "BTC-USD",
-      "type": "CRYPTOCURRENCY",
-      "rows": 4480,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 0
-    },
-    {
-      "ticker": "600900.SS",
-      "type": "EQUITY",
-      "rows": 5649,
-      "dividendEvents": 26,
-      "maxRelativeFactorDifference": 3.918124684698654e-07
-    },
-    {
-      "ticker": "GLDM",
-      "type": "ETF",
-      "rows": 2134,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 5.062357444352017e-08
-    },
-    {
-      "ticker": "VOO",
-      "type": "ETF",
-      "rows": 4096,
-      "dividendEvents": 65,
-      "maxRelativeFactorDifference": 7.049381065549198e-07
-    },
-    {
-      "ticker": "SPCX",
-      "type": "EQUITY",
-      "rows": 133,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 5.29091870316023e-08
-    },
-    {
-      "ticker": "601088.SS",
-      "type": "EQUITY",
-      "rows": 4669,
-      "dividendEvents": 21,
-      "maxRelativeFactorDifference": 3.987602887889352e-07
-    },
-    {
-      "ticker": "VTSMX",
-      "type": "MUTUALFUND",
-      "rows": 6783,
-      "dividendEvents": 107,
-      "maxRelativeFactorDifference": 9.353515582066763e-07
-    },
     {
       "ticker": "VNQ",
       "type": "ETF",
-      "rows": 5593,
+      "rows": 5595,
       "dividendEvents": 89,
-      "maxRelativeFactorDifference": 7.749902173337375e-07
-    },
-    {
-      "ticker": "TSLA",
-      "type": "EQUITY",
-      "rows": 4146,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 3.8537364188684364e-08
+      "maxRelativeFactorDifference": 8.541881739709822e-07
     },
     {
       "ticker": "SCHD",
       "type": "ETF",
-      "rows": 3814,
+      "rows": 3816,
       "dividendEvents": 61,
-      "maxRelativeFactorDifference": 6.122108175965479e-07
-    },
-    {
-      "ticker": "VGTSX",
-      "type": "MUTUALFUND",
-      "rows": 6783,
-      "dividendEvents": 73,
-      "maxRelativeFactorDifference": 8.683426293565333e-07
-    },
-    {
-      "ticker": "000001.SS",
-      "type": "INDEX",
-      "rows": 6530,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 1.3951805735157308e-06
-    },
-    {
-      "ticker": "VWO",
-      "type": "ETF",
-      "rows": 5481,
-      "dividendEvents": 63,
-      "maxRelativeFactorDifference": 8.111892293438672e-07
-    },
-    {
-      "ticker": "AAPL",
-      "type": "EQUITY",
-      "rows": 6783,
-      "dividendEvents": 58,
-      "maxRelativeFactorDifference": 7.48539290995609e-07
-    },
-    {
-      "ticker": "GC=F",
-      "type": "FUTURE",
-      "rows": 6604,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 0
-    },
-    {
-      "ticker": "MSFT",
-      "type": "EQUITY",
-      "rows": 6783,
-      "dividendEvents": 92,
-      "maxRelativeFactorDifference": 9.489700989462335e-07
-    },
-    {
-      "ticker": "^HSI",
-      "type": "INDEX",
-      "rows": 6647,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 0
-    },
-    {
-      "ticker": "HKD=X",
-      "type": "CURRENCY",
-      "rows": 6441,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 0
-    },
-    {
-      "ticker": "600036.SS",
-      "type": "EQUITY",
-      "rows": 6069,
-      "dividendEvents": 26,
-      "maxRelativeFactorDifference": 4.994293905102865e-07
-    },
-    {
-      "ticker": "BRK-B",
-      "type": "EQUITY",
-      "rows": 6783,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 5.1064761641406164e-08
-    },
-    {
-      "ticker": "510880.SS",
-      "type": "EQUITY",
-      "rows": 4607,
-      "dividendEvents": 13,
-      "maxRelativeFactorDifference": 3.162735595640953e-07
-    },
-    {
-      "ticker": "512800.SS",
-      "type": "EQUITY",
-      "rows": 2288,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 3.297853368167125e-08
-    },
-    {
-      "ticker": "VXUS",
-      "type": "ETF",
-      "rows": 3998,
-      "dividendEvents": 59,
-      "maxRelativeFactorDifference": 7.063417465369426e-07
-    },
-    {
-      "ticker": "VTI",
-      "type": "ETF",
-      "rows": 6417,
-      "dividendEvents": 102,
-      "maxRelativeFactorDifference": 9.145068662341771e-07
-    },
-    {
-      "ticker": "TLT",
-      "type": "ETF",
-      "rows": 6139,
-      "dividendEvents": 292,
-      "maxRelativeFactorDifference": 1.8064684413898746e-06
-    },
-    {
-      "ticker": "SOXX",
-      "type": "ETF",
-      "rows": 6398,
-      "dividendEvents": 79,
-      "maxRelativeFactorDifference": 9.119453938666311e-07
+      "maxRelativeFactorDifference": 6.746215257535937e-07
     },
     {
       "ticker": "VBMFX",
       "type": "MUTUALFUND",
-      "rows": 6783,
+      "rows": 6785,
       "dividendEvents": 333,
-      "maxRelativeFactorDifference": 1.8076455312598938e-06
-    },
-    {
-      "ticker": "VUSTX",
-      "type": "MUTUALFUND",
-      "rows": 6783,
-      "dividendEvents": 342,
-      "maxRelativeFactorDifference": 1.4839685973377925e-06
-    },
-    {
-      "ticker": "600941.SS",
-      "type": "EQUITY",
-      "rows": 1203,
-      "dividendEvents": 10,
-      "maxRelativeFactorDifference": 2.8844219879253785e-07
-    },
-    {
-      "ticker": "AMZN",
-      "type": "EQUITY",
-      "rows": 6783,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 5.6801107151116526e-08
-    },
-    {
-      "ticker": "BND",
-      "type": "ETF",
-      "rows": 4958,
-      "dividendEvents": 234,
-      "maxRelativeFactorDifference": 1.2205674576604153e-06
-    },
-    {
-      "ticker": "CNY=X",
-      "type": "CURRENCY",
-      "rows": 6385,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 0
-    },
-    {
-      "ticker": "2800.HK",
-      "type": "ETF",
-      "rows": 4676,
-      "dividendEvents": 28,
-      "maxRelativeFactorDifference": 5.503807183337983e-07
-    },
-    {
-      "ticker": "VGSIX",
-      "type": "MUTUALFUND",
-      "rows": 6783,
-      "dividendEvents": 108,
-      "maxRelativeFactorDifference": 1.082347448333465e-06
-    },
-    {
-      "ticker": "SPY",
-      "type": "ETF",
-      "rows": 6783,
-      "dividendEvents": 109,
-      "maxRelativeFactorDifference": 1.1296295777674104e-06
+      "maxRelativeFactorDifference": 1.7800175913240679e-06
     },
     {
       "ticker": "VGT",
       "type": "ETF",
-      "rows": 5760,
+      "rows": 5762,
       "dividendEvents": 56,
-      "maxRelativeFactorDifference": 7.378697066684481e-07
+      "maxRelativeFactorDifference": 7.539288586766446e-07
     },
     {
-      "ticker": "QQQM",
-      "type": "ETF",
-      "rows": 1555,
-      "dividendEvents": 25,
-      "maxRelativeFactorDifference": 5.035289420973754e-07
-    },
-    {
-      "ticker": "GLD",
-      "type": "ETF",
-      "rows": 5557,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 4.3320629083964945e-08
-    },
-    {
-      "ticker": "AXP",
+      "ticker": "AMZN",
       "type": "EQUITY",
-      "rows": 6783,
-      "dividendEvents": 108,
-      "maxRelativeFactorDifference": 1.0029725244775634e-06
-    },
-    {
-      "ticker": "512050.SS",
-      "type": "EQUITY",
-      "rows": 512,
+      "rows": 6785,
       "dividendEvents": 0,
-      "maxRelativeFactorDifference": 5.7018136434550115e-08
+      "maxRelativeFactorDifference": 5.6801107151116526e-08
     },
     {
-      "ticker": "KWEB",
-      "type": "ETF",
-      "rows": 3368,
-      "dividendEvents": 14,
-      "maxRelativeFactorDifference": 3.3453426651064433e-07
+      "ticker": "VTSMX",
+      "type": "MUTUALFUND",
+      "rows": 6785,
+      "dividendEvents": 107,
+      "maxRelativeFactorDifference": 1.2538141715978668e-06
     },
     {
-      "ticker": "3033.HK",
-      "type": "ETF",
-      "rows": 1554,
+      "ticker": "HKD=X",
+      "type": "CURRENCY",
+      "rows": 6443,
       "dividendEvents": 0,
-      "maxRelativeFactorDifference": 3.280593607879467e-08
-    },
-    {
-      "ticker": "ANT",
-      "type": "EQUITY",
-      "rows": 22,
-      "dividendEvents": 0,
-      "maxRelativeFactorDifference": 2.6262976016155903e-08
+      "maxRelativeFactorDifference": 0
     },
     {
       "ticker": "561580.SS",
       "type": "EQUITY",
-      "rows": 869,
+      "rows": 871,
       "dividendEvents": 20,
-      "maxRelativeFactorDifference": 3.4534635107164036e-07
+      "maxRelativeFactorDifference": 5.010064858534946e-07
     },
     {
-      "ticker": "GOOG",
+      "ticker": "600900.SS",
       "type": "EQUITY",
-      "rows": 5621,
-      "dividendEvents": 11,
-      "maxRelativeFactorDifference": 4.090780072463218e-07
-    },
-    {
-      "ticker": "VFISX",
-      "type": "MUTUALFUND",
-      "rows": 6783,
-      "dividendEvents": 334,
-      "maxRelativeFactorDifference": 1.5839127380790075e-06
-    },
-    {
-      "ticker": "SHY",
-      "type": "ETF",
-      "rows": 6139,
-      "dividendEvents": 293,
-      "maxRelativeFactorDifference": 2.126874738550555e-06
-    },
-    {
-      "ticker": "510300.SS",
-      "type": "EQUITY",
-      "rows": 3542,
-      "dividendEvents": 13,
-      "maxRelativeFactorDifference": 4.3643436498097543e-07
-    },
-    {
-      "ticker": "QQQ",
-      "type": "ETF",
-      "rows": 6783,
-      "dividendEvents": 91,
-      "maxRelativeFactorDifference": 9.099144100410683e-07
+      "rows": 5651,
+      "dividendEvents": 26,
+      "maxRelativeFactorDifference": 4.160086803928209e-07
     },
     {
       "ticker": "NVDA",
       "type": "EQUITY",
-      "rows": 6783,
+      "rows": 6785,
       "dividendEvents": 57,
-      "maxRelativeFactorDifference": 6.566597471335811e-07
+      "maxRelativeFactorDifference": 8.391635980542489e-07
+    },
+    {
+      "ticker": "SPY",
+      "type": "ETF",
+      "rows": 6785,
+      "dividendEvents": 109,
+      "maxRelativeFactorDifference": 1.002891559021002e-06
+    },
+    {
+      "ticker": "BRK-B",
+      "type": "EQUITY",
+      "rows": 6785,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 5.1064761641406164e-08
+    },
+    {
+      "ticker": "ANT",
+      "type": "EQUITY",
+      "rows": 24,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 2.6262976016155903e-08
+    },
+    {
+      "ticker": "GLDM",
+      "type": "ETF",
+      "rows": 2136,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 5.062357444352017e-08
+    },
+    {
+      "ticker": "VGSIX",
+      "type": "MUTUALFUND",
+      "rows": 6785,
+      "dividendEvents": 108,
+      "maxRelativeFactorDifference": 9.088091605935489e-07
+    },
+    {
+      "ticker": "GOOG",
+      "type": "EQUITY",
+      "rows": 5623,
+      "dividendEvents": 11,
+      "maxRelativeFactorDifference": 3.536781709723158e-07
+    },
+    {
+      "ticker": "AXP",
+      "type": "EQUITY",
+      "rows": 6785,
+      "dividendEvents": 108,
+      "maxRelativeFactorDifference": 9.412466528413432e-07
+    },
+    {
+      "ticker": "2800.HK",
+      "type": "ETF",
+      "rows": 4678,
+      "dividendEvents": 28,
+      "maxRelativeFactorDifference": 4.808235081199541e-07
+    },
+    {
+      "ticker": "QQQM",
+      "type": "ETF",
+      "rows": 1557,
+      "dividendEvents": 25,
+      "maxRelativeFactorDifference": 5.330597889763311e-07
+    },
+    {
+      "ticker": "SHY",
+      "type": "ETF",
+      "rows": 6141,
+      "dividendEvents": 293,
+      "maxRelativeFactorDifference": 1.6181391708780524e-06
+    },
+    {
+      "ticker": "512800.SS",
+      "type": "EQUITY",
+      "rows": 2290,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 3.297853368167125e-08
+    },
+    {
+      "ticker": "BND",
+      "type": "ETF",
+      "rows": 4960,
+      "dividendEvents": 234,
+      "maxRelativeFactorDifference": 1.2809864373686253e-06
+    },
+    {
+      "ticker": "TSLA",
+      "type": "EQUITY",
+      "rows": 4148,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 3.8537364188684364e-08
+    },
+    {
+      "ticker": "VUSTX",
+      "type": "MUTUALFUND",
+      "rows": 6785,
+      "dividendEvents": 342,
+      "maxRelativeFactorDifference": 1.7384250343699392e-06
+    },
+    {
+      "ticker": "SGOV",
+      "type": "ETF",
+      "rows": 1651,
+      "dividendEvents": 78,
+      "maxRelativeFactorDifference": 8.219709308754375e-07
+    },
+    {
+      "ticker": "KWEB",
+      "type": "ETF",
+      "rows": 3370,
+      "dividendEvents": 14,
+      "maxRelativeFactorDifference": 3.3274544763983727e-07
+    },
+    {
+      "ticker": "VWO",
+      "type": "ETF",
+      "rows": 5483,
+      "dividendEvents": 63,
+      "maxRelativeFactorDifference": 8.361220347197218e-07
+    },
+    {
+      "ticker": "BTC-USD",
+      "type": "CRYPTOCURRENCY",
+      "rows": 4482,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 0
+    },
+    {
+      "ticker": "000001.SS",
+      "type": "INDEX",
+      "rows": 6532,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 1.3951805735157308e-06
+    },
+    {
+      "ticker": "MSFT",
+      "type": "EQUITY",
+      "rows": 6785,
+      "dividendEvents": 92,
+      "maxRelativeFactorDifference": 8.982349668507084e-07
+    },
+    {
+      "ticker": "SPCX",
+      "type": "EQUITY",
+      "rows": 135,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 5.29091870316023e-08
+    },
+    {
+      "ticker": "3033.HK",
+      "type": "ETF",
+      "rows": 1556,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 3.280593607879467e-08
+    },
+    {
+      "ticker": "GLD",
+      "type": "ETF",
+      "rows": 5559,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 4.3320629083964945e-08
+    },
+    {
+      "ticker": "VFISX",
+      "type": "MUTUALFUND",
+      "rows": 6785,
+      "dividendEvents": 334,
+      "maxRelativeFactorDifference": 1.7903748752434723e-06
+    },
+    {
+      "ticker": "QQQ",
+      "type": "ETF",
+      "rows": 6785,
+      "dividendEvents": 91,
+      "maxRelativeFactorDifference": 8.70488380044776e-07
     },
     {
       "ticker": "VEIEX",
       "type": "MUTUALFUND",
-      "rows": 6783,
-      "dividendEvents": 143,
-      "maxRelativeFactorDifference": 1.0292037471160143e-06
+      "rows": 6785,
+      "dividendEvents": 144,
+      "maxRelativeFactorDifference": 1.1547369216380332e-06
+    },
+    {
+      "ticker": "510880.SS",
+      "type": "EQUITY",
+      "rows": 4608,
+      "dividendEvents": 13,
+      "maxRelativeFactorDifference": 3.1222806029518324e-07
+    },
+    {
+      "ticker": "^HSI",
+      "type": "INDEX",
+      "rows": 6649,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 0
+    },
+    {
+      "ticker": "VGTSX",
+      "type": "MUTUALFUND",
+      "rows": 6785,
+      "dividendEvents": 74,
+      "maxRelativeFactorDifference": 8.921772365333425e-07
+    },
+    {
+      "ticker": "VXUS",
+      "type": "ETF",
+      "rows": 4000,
+      "dividendEvents": 59,
+      "maxRelativeFactorDifference": 6.897324065224808e-07
+    },
+    {
+      "ticker": "600941.SS",
+      "type": "EQUITY",
+      "rows": 1205,
+      "dividendEvents": 10,
+      "maxRelativeFactorDifference": 2.3428481421561287e-07
+    },
+    {
+      "ticker": "600036.SS",
+      "type": "EQUITY",
+      "rows": 6071,
+      "dividendEvents": 26,
+      "maxRelativeFactorDifference": 4.0758819630504206e-07
+    },
+    {
+      "ticker": "SOXX",
+      "type": "ETF",
+      "rows": 6400,
+      "dividendEvents": 79,
+      "maxRelativeFactorDifference": 8.499649426507716e-07
+    },
+    {
+      "ticker": "601088.SS",
+      "type": "EQUITY",
+      "rows": 4671,
+      "dividendEvents": 21,
+      "maxRelativeFactorDifference": 4.441138921063015e-07
+    },
+    {
+      "ticker": "CNY=X",
+      "type": "CURRENCY",
+      "rows": 6387,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 0
+    },
+    {
+      "ticker": "510300.SS",
+      "type": "EQUITY",
+      "rows": 3543,
+      "dividendEvents": 13,
+      "maxRelativeFactorDifference": 3.927880513066029e-07
+    },
+    {
+      "ticker": "TLT",
+      "type": "ETF",
+      "rows": 6141,
+      "dividendEvents": 292,
+      "maxRelativeFactorDifference": 1.6452997717575357e-06
+    },
+    {
+      "ticker": "GC=F",
+      "type": "FUTURE",
+      "rows": 6606,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 0
+    },
+    {
+      "ticker": "159915.SZ",
+      "type": "EQUITY",
+      "rows": 3665,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 5.377699641151423e-08
+    },
+    {
+      "ticker": "VOO",
+      "type": "ETF",
+      "rows": 4098,
+      "dividendEvents": 65,
+      "maxRelativeFactorDifference": 6.544930040153218e-07
     },
     {
       "ticker": "IBIT",
       "type": "ETF",
-      "rows": 739,
+      "rows": 741,
       "dividendEvents": 0,
       "maxRelativeFactorDifference": 5.562134530734397e-08
+    },
+    {
+      "ticker": "VTI",
+      "type": "ETF",
+      "rows": 6419,
+      "dividendEvents": 103,
+      "maxRelativeFactorDifference": 9.422509978929128e-07
+    },
+    {
+      "ticker": "AAPL",
+      "type": "EQUITY",
+      "rows": 6785,
+      "dividendEvents": 58,
+      "maxRelativeFactorDifference": 9.002971254057357e-07
+    },
+    {
+      "ticker": "512050.SS",
+      "type": "EQUITY",
+      "rows": 514,
+      "dividendEvents": 0,
+      "maxRelativeFactorDifference": 5.7018136434550115e-08
     }
   ]
 }
