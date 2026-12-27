@@ -20268,50 +20268,50 @@
       "date": "2026-12-24",
       "currency": "HKD",
       "basisThrough": "2026-12-24",
-      "reviewedAt": "2026-12-25T07:59:23.802Z",
-      "action": "fill-primary",
-      "originalPrimaryClose": null,
+      "reviewedAt": "2026-12-27T07:41:46.573Z",
+      "action": "retain-primary",
+      "originalPrimaryClose": 22.860000610351562,
       "originalSecondaryClose": 22.86,
       "originalSecondarySource": "Tencent Finance",
       "originalPrimaryFields": {
-        "open": 22.700000762939453,
-        "high": 22.8799991607666,
-        "low": 22.68000030517578,
-        "close": null
+        "open": 22.860000610351562,
+        "high": 22.860000610351562,
+        "low": 22.860000610351562,
+        "close": 22.860000610351562
       },
       "acceptedFields": {
-        "open": 22.7,
-        "high": 22.88,
-        "low": 22.68,
-        "close": 22.86
+        "open": 22.860000610351562,
+        "high": 22.860000610351562,
+        "low": 22.860000610351562,
+        "close": 22.860000610351562
       },
-      "acceptedClose": 22.86,
+      "acceptedClose": 22.860000610351562,
       "sources": [
         {
           "name": "Yahoo Finance",
-          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2800.HK?period1=946684800&period2=1798271963&interval=1d&events=div%2Csplit",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/2800.HK?period1=946684800&period2=1798443706&interval=1d&events=div%2Csplit",
           "ticker": "2800.HK",
           "currency": "HKD",
           "date": "2026-12-24",
-          "value": null,
+          "value": 22.860000610351562,
           "bar": {
-            "open": 22.700000762939453,
-            "high": 22.8799991607666,
-            "low": 22.68000030517578,
-            "close": null
+            "open": 22.860000610351562,
+            "high": 22.860000610351562,
+            "low": 22.860000610351562,
+            "close": 22.860000610351562
           },
           "canonicalBar": {
-            "open": 22.700000762939453,
-            "high": 22.8799991607666,
-            "low": 22.68000030517578,
-            "close": null
+            "open": 22.860000610351562,
+            "high": 22.860000610351562,
+            "low": 22.860000610351562,
+            "close": 22.860000610351562
           },
-          "checkedAt": "2026-12-25T07:59:23.802Z",
-          "sha256": "bda0d43581e06da6acea8e98814f68faea252319ff3a32f0907b2c68ec29097e"
+          "checkedAt": "2026-12-27T07:41:46.573Z",
+          "sha256": "610b8952946994c550e70d1beca2f9e1058c1830645aea1c90a2e66d037bdc4d"
         },
         {
           "name": "Tencent Finance",
-          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=hk02800%2Cday%2C2026-12-21%2C2026-12-24%2C640&_=1798185563802-HSI-0",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=hk02800%2Cday%2C2026-12-22%2C2026-12-24%2C640&_=1798357306573-HSI-0",
           "ticker": "2800.HK",
           "currency": "HKD",
           "date": "2026-12-24",
@@ -20323,12 +20323,12 @@
             "close": 22.86
           },
           "splitFactor": 1,
-          "checkedAt": "2026-12-25T07:59:23.802Z",
-          "sha256": "b86d359b2262cc714282aca10a61d9e2a064d8ea38305883c776bf0b7a96fb50"
+          "checkedAt": "2026-12-27T07:41:46.573Z",
+          "sha256": "39054cd22c44f439a286aa0b4a2bbe62dedb29f5af557f1c38022780c5f8d1ca"
         },
         {
           "name": "HKEX",
-          "url": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261224e.htm?_=1798185563802-HKEX-0",
+          "url": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261224e.htm?_=1798357306573-HKEX-0",
           "ticker": "2800.HK",
           "currency": "HKD",
           "date": "2026-12-24",
@@ -20342,12 +20342,98 @@
             "close": 22.86
           },
           "splitFactor": 1,
-          "checkedAt": "2026-12-25T07:59:23.802Z",
-          "sha256": "b3a64904a145b5fc1f195573147225a7f7e70e43580c52921eaf9f71f55179a2"
+          "checkedAt": "2026-12-27T07:41:46.573Z",
+          "sha256": "6b04942e2af1630e1fcb3300fd562b0bfaab35bda8a61fe9efc02693e5ade95a"
         }
       ],
       "automatic": true,
-      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources.",
+      "previous": {
+        "id": "HSI",
+        "date": "2026-12-24",
+        "currency": "HKD",
+        "basisThrough": "2026-12-24",
+        "reviewedAt": "2026-12-25T07:59:23.802Z",
+        "action": "fill-primary",
+        "originalPrimaryClose": null,
+        "originalSecondaryClose": 22.86,
+        "originalSecondarySource": "Tencent Finance",
+        "originalPrimaryFields": {
+          "open": 22.700000762939453,
+          "high": 22.8799991607666,
+          "low": 22.68000030517578,
+          "close": null
+        },
+        "acceptedFields": {
+          "open": 22.7,
+          "high": 22.88,
+          "low": 22.68,
+          "close": 22.86
+        },
+        "acceptedClose": 22.86,
+        "sources": [
+          {
+            "name": "Yahoo Finance",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/2800.HK?period1=946684800&period2=1798271963&interval=1d&events=div%2Csplit",
+            "ticker": "2800.HK",
+            "currency": "HKD",
+            "date": "2026-12-24",
+            "value": null,
+            "bar": {
+              "open": 22.700000762939453,
+              "high": 22.8799991607666,
+              "low": 22.68000030517578,
+              "close": null
+            },
+            "canonicalBar": {
+              "open": 22.700000762939453,
+              "high": 22.8799991607666,
+              "low": 22.68000030517578,
+              "close": null
+            },
+            "checkedAt": "2026-12-25T07:59:23.802Z",
+            "sha256": "bda0d43581e06da6acea8e98814f68faea252319ff3a32f0907b2c68ec29097e"
+          },
+          {
+            "name": "Tencent Finance",
+            "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=hk02800%2Cday%2C2026-12-21%2C2026-12-24%2C640&_=1798185563802-HSI-0",
+            "ticker": "2800.HK",
+            "currency": "HKD",
+            "date": "2026-12-24",
+            "value": 22.86,
+            "bar": {
+              "open": 22.7,
+              "high": 22.88,
+              "low": 22.68,
+              "close": 22.86
+            },
+            "splitFactor": 1,
+            "checkedAt": "2026-12-25T07:59:23.802Z",
+            "sha256": "b86d359b2262cc714282aca10a61d9e2a064d8ea38305883c776bf0b7a96fb50"
+          },
+          {
+            "name": "HKEX",
+            "url": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261224e.htm?_=1798185563802-HKEX-0",
+            "ticker": "2800.HK",
+            "currency": "HKD",
+            "date": "2026-12-24",
+            "value": 22.86,
+            "stockCode": "2800",
+            "stockName": "TRACKER FUND",
+            "bar": {
+              "open": 22.7,
+              "high": 22.88,
+              "low": 22.68,
+              "close": 22.86
+            },
+            "splitFactor": 1,
+            "checkedAt": "2026-12-25T07:59:23.802Z",
+            "sha256": "b3a64904a145b5fc1f195573147225a7f7e70e43580c52921eaf9f71f55179a2"
+          }
+        ],
+        "automatic": true,
+        "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+      }
     },
     {
       "id": "HSTECH",
@@ -22420,50 +22506,50 @@
       "date": "2026-12-24",
       "currency": "HKD",
       "basisThrough": "2026-12-24",
-      "reviewedAt": "2026-12-25T07:59:23.802Z",
-      "action": "fill-primary",
-      "originalPrimaryClose": null,
+      "reviewedAt": "2026-12-27T07:41:46.573Z",
+      "action": "retain-primary",
+      "originalPrimaryClose": 3.5460000038146973,
       "originalSecondaryClose": 3.546,
       "originalSecondarySource": "Tencent Finance",
       "originalPrimaryFields": {
-        "open": 3.509999990463257,
-        "high": 3.565999984741211,
-        "low": 3.503999948501587,
-        "close": null
+        "open": 3.5460000038146973,
+        "high": 3.5460000038146973,
+        "low": 3.5460000038146973,
+        "close": 3.5460000038146973
       },
       "acceptedFields": {
-        "open": 3.51,
-        "high": 3.566,
-        "low": 3.504,
-        "close": 3.546
+        "open": 3.5460000038146973,
+        "high": 3.5460000038146973,
+        "low": 3.5460000038146973,
+        "close": 3.5460000038146973
       },
-      "acceptedClose": 3.546,
+      "acceptedClose": 3.5460000038146973,
       "sources": [
         {
           "name": "Yahoo Finance",
-          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3033.HK?period1=946684800&period2=1798271963&interval=1d&events=div%2Csplit",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/3033.HK?period1=946684800&period2=1798443706&interval=1d&events=div%2Csplit",
           "ticker": "3033.HK",
           "currency": "HKD",
           "date": "2026-12-24",
-          "value": null,
+          "value": 3.5460000038146973,
           "bar": {
-            "open": 3.509999990463257,
-            "high": 3.565999984741211,
-            "low": 3.503999948501587,
-            "close": null
+            "open": 3.5460000038146973,
+            "high": 3.5460000038146973,
+            "low": 3.5460000038146973,
+            "close": 3.5460000038146973
           },
           "canonicalBar": {
-            "open": 3.509999990463257,
-            "high": 3.565999984741211,
-            "low": 3.503999948501587,
-            "close": null
+            "open": 3.5460000038146973,
+            "high": 3.5460000038146973,
+            "low": 3.5460000038146973,
+            "close": 3.5460000038146973
           },
-          "checkedAt": "2026-12-25T07:59:23.802Z",
-          "sha256": "932bf862112473fdac903a3dbe9621f6aab77a40bc6e9cd4af00b5a101c827d6"
+          "checkedAt": "2026-12-27T07:41:46.573Z",
+          "sha256": "176bde9fea85d9427a5762adebf6bd9ac0de56950e2e539f6eea49ac4890ab67"
         },
         {
           "name": "Tencent Finance",
-          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=hk03033%2Cday%2C2026-12-21%2C2026-12-24%2C640&_=1798185563802-HSTECH-0",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=hk03033%2Cday%2C2026-12-22%2C2026-12-24%2C640&_=1798357306573-HSTECH-0",
           "ticker": "3033.HK",
           "currency": "HKD",
           "date": "2026-12-24",
@@ -22475,12 +22561,12 @@
             "close": 3.546
           },
           "splitFactor": 1,
-          "checkedAt": "2026-12-25T07:59:23.802Z",
-          "sha256": "3de982eda4760eea25eca1639771fb5c75190b4f39e2d51de1130aa8619ce8c9"
+          "checkedAt": "2026-12-27T07:41:46.573Z",
+          "sha256": "fa03bb6edf5583baa8a3fcd85db592c45318770c7d53aacddc5f5e9cd6da62e4"
         },
         {
           "name": "HKEX",
-          "url": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261224e.htm?_=1798185563802-HKEX-0",
+          "url": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261224e.htm?_=1798357306573-HKEX-0",
           "ticker": "3033.HK",
           "currency": "HKD",
           "date": "2026-12-24",
@@ -22494,12 +22580,98 @@
             "close": 3.546
           },
           "splitFactor": 1,
-          "checkedAt": "2026-12-25T07:59:23.802Z",
-          "sha256": "b3a64904a145b5fc1f195573147225a7f7e70e43580c52921eaf9f71f55179a2"
+          "checkedAt": "2026-12-27T07:41:46.573Z",
+          "sha256": "6b04942e2af1630e1fcb3300fd562b0bfaab35bda8a61fe9efc02693e5ade95a"
         }
       ],
       "automatic": true,
-      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+      "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources.",
+      "previous": {
+        "id": "HSTECH",
+        "date": "2026-12-24",
+        "currency": "HKD",
+        "basisThrough": "2026-12-24",
+        "reviewedAt": "2026-12-25T07:59:23.802Z",
+        "action": "fill-primary",
+        "originalPrimaryClose": null,
+        "originalSecondaryClose": 3.546,
+        "originalSecondarySource": "Tencent Finance",
+        "originalPrimaryFields": {
+          "open": 3.509999990463257,
+          "high": 3.565999984741211,
+          "low": 3.503999948501587,
+          "close": null
+        },
+        "acceptedFields": {
+          "open": 3.51,
+          "high": 3.566,
+          "low": 3.504,
+          "close": 3.546
+        },
+        "acceptedClose": 3.546,
+        "sources": [
+          {
+            "name": "Yahoo Finance",
+            "url": "https://query1.finance.yahoo.com/v8/finance/chart/3033.HK?period1=946684800&period2=1798271963&interval=1d&events=div%2Csplit",
+            "ticker": "3033.HK",
+            "currency": "HKD",
+            "date": "2026-12-24",
+            "value": null,
+            "bar": {
+              "open": 3.509999990463257,
+              "high": 3.565999984741211,
+              "low": 3.503999948501587,
+              "close": null
+            },
+            "canonicalBar": {
+              "open": 3.509999990463257,
+              "high": 3.565999984741211,
+              "low": 3.503999948501587,
+              "close": null
+            },
+            "checkedAt": "2026-12-25T07:59:23.802Z",
+            "sha256": "932bf862112473fdac903a3dbe9621f6aab77a40bc6e9cd4af00b5a101c827d6"
+          },
+          {
+            "name": "Tencent Finance",
+            "url": "https://web.ifzq.gtimg.cn/appstock/app/kline/kline?param=hk03033%2Cday%2C2026-12-21%2C2026-12-24%2C640&_=1798185563802-HSTECH-0",
+            "ticker": "3033.HK",
+            "currency": "HKD",
+            "date": "2026-12-24",
+            "value": 3.546,
+            "bar": {
+              "open": 3.51,
+              "high": 3.566,
+              "low": 3.504,
+              "close": 3.546
+            },
+            "splitFactor": 1,
+            "checkedAt": "2026-12-25T07:59:23.802Z",
+            "sha256": "3de982eda4760eea25eca1639771fb5c75190b4f39e2d51de1130aa8619ce8c9"
+          },
+          {
+            "name": "HKEX",
+            "url": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261224e.htm?_=1798185563802-HKEX-0",
+            "ticker": "3033.HK",
+            "currency": "HKD",
+            "date": "2026-12-24",
+            "value": 3.546,
+            "stockCode": "3033",
+            "stockName": "CSOP HS TECH",
+            "bar": {
+              "open": 3.51,
+              "high": 3.566,
+              "low": 3.504,
+              "close": 3.546
+            },
+            "splitFactor": 1,
+            "checkedAt": "2026-12-25T07:59:23.802Z",
+            "sha256": "b3a64904a145b5fc1f195573147225a7f7e70e43580c52921eaf9f71f55179a2"
+          }
+        ],
+        "automatic": true,
+        "finding": "Automatically verified same-security, same-currency, same-date market prices; replacements require two independent non-primary OHLC sources."
+      }
     },
     {
       "id": "IBIT",
